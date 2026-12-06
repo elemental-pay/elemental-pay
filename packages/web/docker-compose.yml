@@ -9,9 +9,9 @@ services:
     restart: unless-stopped
     environment:
       VIRTUAL_HOST_NAME: zecpublish
-      VIRTUAL_HOST: ${SITE_HOST:-zecpublish.com}
+      VIRTUAL_HOST: ${SITE_HOST:-elementalpay.com}
       VIRTUAL_PORT: "3000"
-      LETSENCRYPT_HOST: ${SITE_HOST:-zecpublish.com}
+      LETSENCRYPT_HOST: ${SITE_HOST:-elementalpay.com}
       LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
     expose:
       - "3000"
