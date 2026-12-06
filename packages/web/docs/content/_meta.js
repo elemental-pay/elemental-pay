@@ -9,10 +9,9 @@ export default {
   atlas: 'Publish from Till',
   'quick-service': 'Counter register',
   checkout: 'Checkout and recovery',
-  international: 'International coverage and tips',
+  international: 'Currencies, prices and tips',
   print: 'Paper menus and stickers',
   'design-system': 'Design language',
   'atlas-design': 'Atlas screen gallery',
-  'menu-reference-review': 'Restaurant menu review',
   'release-audit': 'Release audit',
 };

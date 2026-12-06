@@ -1,6 +1,6 @@
 # Release readiness
 
-**Decision, 1 December 2026. Circulate 0.1.0-draft.1 for implementer review and a supervised venue pilot. A stable public standard and a worldwide replacement for Expirenza still need independent adoption evidence.**
+Version `0.1.0-draft.1` is available for implementer review and supervised venue pilots.
 
 A venue can publish a priced catalog, expose its menu to a directory, print a durable table sticker and let a guest prepare a waiter copy. This core is small enough for a POS vendor to implement and test independently. Treat each payment, tax and fiscal capability as a separate deployment decision.
 
@@ -12,17 +12,17 @@ A venue can publish a priced catalog, expose its menu to a directory, print a du
 | Does GraphQL agree with the shared types? | The publication schema is generated from Atlas’s actual `@atlas/merchants` package. A local integration test imports OpenMenu, publishes a Till-format branch, reads the native Atlas catalog, reconstructs the menu via GraphQL and compares the results. It exercises retail product metadata as well as a café menu. Section-local identity, allergen declarations, hours, location and outlet-declared rails now survive projection. |
 | Does a table sign still work through Atlas? | The existing Atlas guest route reads its own catalog. A configured server verifies the public place and menu path through GraphQL and offers a table-preserving handoff. The integration test checks the rendered link, changes the price and withdraws the listing. Existing invoices have a separate private recovery path. [Atlas configuration](/docs/atlas) |
 | Can the UI support a venue walkthrough? | The design system has 19 merchant boards, seven editable Atlas screens and companion web captures. It covers discovery, mobile venue details, menu selection, waiter copy, counter, tender, tips and print. The Atlas gallery also includes non-merchant field notes and the editor. An accessibility review and production exception flows are outstanding. [Atlas screen inventory](/docs/atlas-design) |
-| What do payment tests prove? | Fixture-backed tests check retry/recovery, integer totals, cash change, external terminal references and provider-confirmed invoice states. No live acquiring, fiscal certification or merchant settlement was part of this audit. [Tender and regional assessment](/docs/international) |
+| What do payment tests prove? | Fixture-backed tests check retry/recovery, integer totals, cash change, external terminal references and provider-confirmed invoice states. No live acquiring, fiscal certification or merchant settlement was part of this audit. [Prices and receipts](/docs/international) |
 
 ## Gates for a stable standard
 
 | Priority | Release gate | Evidence to collect |
 | --- | --- | --- |
-| Before public distribution | Package and identify an immutable release | Publish the licensed contract bundle under a stable URL and version tag. Verify the downloads from a fresh checkout. The audited merchant checkout has no commits or configured Git remote. |
+| Before public distribution | Package and identify an immutable release | Publish the licensed contract bundle under a stable URL and version tag. Verify the downloads from a fresh checkout. |
 | Before calling the standard stable | Independent interoperability | Have a second team implement the query and quote from the published bundle. Run the core probe against their endpoint and add negative and boundary cases for every optional capability they advertise. Record ambiguities and agreed changes. |
 | Before calling the standard stable | Maintenance and compatibility | Assign maintainers, an issue/review channel, change and deprecation windows, a migration policy and an archive of released fixtures. Make spec drift, wire tests and clean builds release checks. |
 | Before taking live payments | Operations and merchant acceptance | Pilot a real venue, reconcile a provider-confirmed invoice and till entry, test an interrupted checkout and a restore from backup. Set access, retention, monitoring and incident ownership for the deployment. |
-| Before expanding jurisdictions or replacing a full-service POS | Per-market and POS coverage | Verify currency exponents, inclusive/exclusive taxation, food and drink classifications, fiscal receipts, refunds, employee tips and tender reconciliation with the venue and its providers. Select an acquirer and verify the actual POS table/bill/kitchen integrations. [Replacement assessment](/docs/international) |
+| Before adding a jurisdiction or POS integration | Per-market and POS coverage | Verify currency exponents, inclusive/exclusive taxation, food and drink classifications, fiscal receipts, refunds, employee tips and tender reconciliation with the venue and its providers. Select an acquirer and verify the actual POS table/bill/kitchen integrations. [Currencies, prices and tips](/docs/international) |
 
 ## Atlas adoption boundary
 

@@ -4,7 +4,7 @@ Elemental Pay's public website introduces a web till for independent merchants. 
 
 ## Product direction
 
-The landing page is the current design milestone. After its review, the merchant app will get its own account flow. The proposed Mullvad-style model uses a randomly generated account number for sign-in without email. The public demo is available without an account.
+The landing page is the current design milestone. After its review, the merchant app will get its own account flow. The proposed account model uses a randomly generated account number for sign-in without email. The public demo is available without an account.
 
 ## Run locally
 

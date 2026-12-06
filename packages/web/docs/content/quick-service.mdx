@@ -46,9 +46,7 @@ mutation Sale($place: ID!, $selection: SelectionInput!, $tender: CounterTender!)
 
 A voluntary tip follows the ticket through cash, approved card or crypto checkout. Guests can choose no tip, a suggested percentage or a custom amount. [Outlet tip settings and accounting](/docs/international#voluntary-tips)
 
-## Lightspeed functionality profile
-
-The baseline follows the pay-at-order flow in Lightspeed Restaurant L-Series Quick Service and K-Series Direct Sale. Retail X-Series informs the product tiles, search and editable quantities. These references describe operator behavior. This implementation uses the open merchant contracts and its own storage. [Quick Service](https://resto-support.lightspeedhq.com/hc/en-us/articles/360039212374-About-Quick-Service-mode) · [Direct Sale](https://k-series-support.lightspeedhq.com/hc/en-us/articles/360050328434-Adding-orders-in-Direct-Sale-mode) · [Retail Sell screen](https://x-series-support.lightspeedhq.com/hc/en-us/articles/25534062778651-Using-the-Retail-POS-Sell-screen)
+## Counter behavior
 
 | Capability | Current behavior | Conformance check |
 | --- | --- | --- |
@@ -56,7 +54,3 @@ The baseline follows the pay-at-order flow in Lightspeed Restaurant L-Series Qui
 | Fast item entry | Section tiles, text search, quantity multiplier, editable ticket. OpenMenu size and modifier variants appear as individually priced tiles. | Enter two espressos in one tap, remove one and verify the total. |
 | Pay at order | Cash with change, externally approved card recording, optional provider checkout. | A USD 10 cash tender on USD 5.50 returns USD 4.50. An underpayment is rejected. |
 | Finalize and move on | Durable itemized receipt, replay-safe requests, print and next sale. | Refresh after submitting and retrieve the same receipt. Starting the next sale yields an empty ticket. |
-| Store operations beyond the baseline | Candidate extensions include staff shifts and cash drawers, integrated card acquiring, configurable quick-key layouts, barcodes, discounts, returns, stock movements and sales reporting. | Add distinct permissions, ledger semantics and acceptance tests as each extension is implemented. |
-
-Lightspeed account synchronization, terminal certification and vendor API compatibility are separate integration projects.
-
