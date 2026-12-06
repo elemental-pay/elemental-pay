@@ -1,0 +1,46 @@
+# Menu metadata and search
+
+Use stable identifiers as index keys. Translate their display labels at the edge. The linked-data catalog retains the merchant's original values, including unfamiliar claims. The [versioned vocabulary](/docs/reference/menu-vocabulary.json) supplies the IDs used by REST and GraphQL.
+
+| Dimension | Canonical representation | Example |
+| --- | --- | --- |
+| Declared diet | Exact Schema.org RestrictedDiet member and its canonical URI | `VeganDiet` · `https://schema.org/VeganDiet` |
+| Meal or service period | Merchant System ID with a namespaced URI | `late_night` · `urn:merchant-system:service-period:late_night` |
+| Clock schedule | Local HH:MM start and end, IANA time zone, Schema.org weekday identifiers | 22:00–02:00 in Asia/Tbilisi, starting on Saturday |
+| Content language | Canonicalized language tag, inherited from item, section, menu or place; translated titles can declare additional languages | `es-MX` |
+| Display locale | Requested locale for term labels and item-title selection | `locale=es-ES` displays “Vegano” for `VeganDiet` |
+
+## Declare and normalize
+
+Use `suitableForDiet` with a canonical Schema.org URI when publishing. The importer also recognizes exact member names, HTTP Schema.org URIs, and declared labels in the vocabulary. JSON-LD `@id` and `@value` objects are supported. Unrecognized diet text appears in `unmappedDiets`. Insufficient information yields no positive diet match. An allergen declaration or item description alone never establishes dietary suitability. [Schema.org RestrictedDiet](https://schema.org/RestrictedDiet)
+
+Declare service periods in `Menu.additionalType` using the namespaced URIs. Recognized `keywords` and OpenMenu duration labels can also supply period IDs. A menu's period applies to its items. Preserve the source XML for the original service name. Use the separate structured service window when exact clock-time filtering is needed. “Dinner” has no universal start hour. Venue opening hours alone do not establish item service hours.
+
+The catalog profile reads `inLanguage` and inline language-tagged title values. The language tag canonicalizer uses the JavaScript internationalization API. Content-language matching is case-insensitive after canonicalization, with a base-language query matching its regional variants. An untagged string stays available for display without adding a language claim. Item titles fall back from exact locale to a matching language and then the source title. Vocabulary labels currently ship in English and Spanish, with English fallback. [Schema.org inLanguage](https://schema.org/inLanguage)
+
+## Filter published items
+
+```sh
+curl 'http://127.0.0.1:4317/v1/menu-vocabulary?locale=es-MX'
+curl 'http://127.0.0.1:4317/v1/menu-items?diet=VeganDiet&period=all_day&language=en&available=true'
+```
+
+Repeated `diet` parameters require **all** requested declarations. Repeated `period` parameters match **any** requested period. `language` filters content; `locale` chooses presentation. Use `q` for accent-insensitive text search, `placeID` for a specific branch and `limit`/`offset` for pagination. An invalid term ID returns 400. [Try menu search](http://127.0.0.1:4317/menus)
+
+`servingAt` accepts an ISO timestamp with an explicit offset. It selects known service windows that cover that instant. Unknown windows do not match. Start times are inclusive, end times exclusive, and the after-midnight portion belongs to the previous service day. Use `available` separately for the published stock state **now**.
+
+```graphql
+query FindMenuItems($filter: MenuFilters) {
+  menuItems(filter: $filter) {
+    vocabularyVersion total
+    items {
+      placeID version currency
+      item { id name dietIDs periodIDs languageTags priceMinor available }
+      serviceWindow { days start end timeZone }
+    }
+  }
+}
+```
+
+An external search index can key each row by place ID and item ID and store the catalog version, vocabulary version, canonical IDs and title translations. Refresh on publication, withdrawal and service boundaries. The reference API derives these projections from the current public catalogs on demand. A larger deployment can materialize the same records in a search database.
+

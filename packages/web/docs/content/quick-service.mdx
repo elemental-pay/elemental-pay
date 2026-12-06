@@ -1,0 +1,62 @@
+# Quick Service register
+
+Use a table-free ticket at a café counter, food stall or retail checkout. Open [the sample register](/demo/register/sample-cafe) or select **Counter register** in the place directory. Sample registers issue demo receipts.
+
+## Complete a sale
+
+1. Pick a category or search for a product. Tap an item tile to add one, or set **Quantity per tap** before selecting it. The ticket shows quantities and running prices. Use its controls to increase, decrease or remove a line.
+2. Select **Request payment** to display the ticket amount and a Zcash testnet QR. **Simulate payment** completes the demo. Use the close button to return to the ticket. Tap the QR to switch between Till’s green gradient and standard black.
+3. For cash, open **Cash or card**, enter the amount received and choose **Take cash**. Leaving the amount blank records exact tender. The server checks current catalog availability and price, freezes the lines and calculates change.
+4. For a card already approved by a separate terminal, enter its transaction reference and choose **Record approved payment**. The recorded amount must equal the ticket total. Supply only a terminal reference. This action records the payment and does not process a card.
+5. Print the receipt or choose **Next sale**. An interrupted submission reuses its saved key and ticket on reload. If a catalog changed after an external terminal approved payment, reconcile its reference and amount before attempting another collection.
+
+**Crypto checkout** is available for configured BTCPay branches and preview registers. The cashier can open the provider page and check its state on return. Fulfill after verified settlement. The reference implementation uses merchant-published final prices without separate tax calculation.
+
+## Configure a staff register
+
+Set `REGISTER_PLACE_ID` and a random `REGISTER_TOKEN` of at least 32 characters on the REST service. The cashier enters the token on the selected register. It stays in browser memory. After a reload, a cashier can enter the token again to recover the saved attempt. A live branch needs a guest-reachable HTTPS origin and durable storage for the SQLite ledger.
+
+The cashier credential is independent of the merchant read token and BTCPay credentials. An operator may bind a counter to an imported OpenMenu place for cash and external-terminal recording. For BTCPay, use a published Atlas branch. Fixture mode always labels register sales as previews.
+
+## API contract
+
+`POST /v1/places/{placeID}/counter-sales` accepts a selection and tender. Send a fresh UUID v4 in `Idempotency-Key` for each sale. Keep the key and complete request until receipt creation is confirmed. Staff registers also require `Authorization: Bearer <REGISTER_TOKEN>`.
+
+```json
+{
+  "selection": {
+    "version": "<current catalog version>",
+    "items": [{"id": "espresso", "quantity": 2}]
+  },
+  "tender": {"kind": "cash", "receivedMinor": 1000}
+}
+```
+
+For the sample café this records USD 5.50 and returns USD 4.50 change. Read the receipt at `GET /v1/places/{placeID}/counter-sales/{receiptID}`. A duplicate key with different terms or a second use of an approved terminal reference returns 409.
+
+GraphQL clients send the same HTTP headers and selection fields:
+
+```graphql
+mutation Sale($place: ID!, $selection: SelectionInput!, $tender: CounterTender!) {
+  completeCounterSale(placeID: $place, selection: $selection, tender: $tender) {
+    receiptID state receivedMinor changeMinor quote { amount currency }
+  }
+}
+```
+
+A voluntary tip follows the ticket through cash, approved card or crypto checkout. Guests can choose no tip, a suggested percentage or a custom amount. [Outlet tip settings and accounting](/docs/international#voluntary-tips)
+
+## Lightspeed functionality profile
+
+The baseline follows the pay-at-order flow in Lightspeed Restaurant L-Series Quick Service and K-Series Direct Sale. Retail X-Series informs the product tiles, search and editable quantities. These references describe operator behavior. This implementation uses the open merchant contracts and its own storage. [Quick Service](https://resto-support.lightspeedhq.com/hc/en-us/articles/360039212374-About-Quick-Service-mode) · [Direct Sale](https://k-series-support.lightspeedhq.com/hc/en-us/articles/360050328434-Adding-orders-in-Direct-Sale-mode) · [Retail Sell screen](https://x-series-support.lightspeedhq.com/hc/en-us/articles/25534062778651-Using-the-Retail-POS-Sell-screen)
+
+| Capability | Current behavior | Conformance check |
+| --- | --- | --- |
+| Start a counter ticket | Select a branch and add products without assigning a table or customer. | First tap adds a line; the sale endpoint rejects a table label. |
+| Fast item entry | Section tiles, text search, quantity multiplier, editable ticket. OpenMenu size and modifier variants appear as individually priced tiles. | Enter two espressos in one tap, remove one and verify the total. |
+| Pay at order | Cash with change, externally approved card recording, optional provider checkout. | A USD 10 cash tender on USD 5.50 returns USD 4.50. An underpayment is rejected. |
+| Finalize and move on | Durable itemized receipt, replay-safe requests, print and next sale. | Refresh after submitting and retrieve the same receipt. Starting the next sale yields an empty ticket. |
+| Store operations beyond the baseline | Candidate extensions include staff shifts and cash drawers, integrated card acquiring, configurable quick-key layouts, barcodes, discounts, returns, stock movements and sales reporting. | Add distinct permissions, ledger semantics and acceptance tests as each extension is implemented. |
+
+Lightspeed account synchronization, terminal certification and vendor API compatibility are separate integration projects.
+

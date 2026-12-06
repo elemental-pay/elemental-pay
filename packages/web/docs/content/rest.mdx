@@ -1,0 +1,54 @@
+# REST API reference
+
+Open Merchant System **0.1.0-draft.1** publishes its HTTP contract as [OpenAPI 3.1](/docs/reference/openapi.yaml). [Download the GraphQL schema](/docs/reference/schema.graphql.txt) for the corresponding types and operations. Elemental Pay serves the fixture API under `/demo/v1`; its [demo OpenAPI document](/demo/openapi.yaml) includes the QR payment request.
+
+## Locations and merchant info
+
+| Request | Response |
+| --- | --- |
+| `GET /v1/places?q=Tbilisi&category=cafe` | Matching public branches. Search by name, address or city. |
+| `GET /v1/places/{placeID}` | Branch identity, address, longitude and latitude, service hours, source, license, operating status and declared payment rails. |
+
+[Inspect Daybreak Café](/demo/v1/places/sample-cafe). A place can publish its location before it publishes a menu. Country, region, opening hours and accepted payment methods can be unknown.
+
+## Menus and catalog search
+
+| Request | Response |
+| --- | --- |
+| `GET /v1/places/{placeID}/storefront` | Sections, item IDs, availability, dietary declarations, prices, currency, version and tip options. |
+| `GET /v1/places/{placeID}/catalog` | Publisher's original Schema.org JSON-LD. |
+| `GET /v1/menu-items` | Search across branches by item, diet, service period, language, availability or time. |
+| `GET /v1/menu-vocabulary` | Stable vocabulary IDs and localized labels. |
+
+[Read the café storefront](/demo/v1/places/sample-cafe/storefront) or [search available items](/demo/v1/menu-items?placeID=sample-cafe&available=true). Keep the item IDs, catalog version and currency with the selection. Prices are integer hundredths of the catalog currency.
+
+## Payment methods
+
+`acceptedPayments` lists the branch’s published rails, which can include `ZEC`, `BTC` and `LIGHTNING`. Read `checkout` to determine online payment capability and `registerMode` for counter tenders.
+
+- **Preview.** Elemental Pay’s fixture response includes `paymentRequest.address`, `amount`, `rate` and `uri`. The QR encodes the complete `zcash:` URI with a testnet unified address. Demo rates are fixed at 100 USD or 80 EUR per ZEC. An $11.25 café ticket requests 0.1125 ZEC. The cashier can explicitly simulate payment for a demo receipt.
+- **BTCPay.** Open the provider’s `checkoutURL` when available. Use verified `Settled` status for fulfillment. A branch with checkout set to `disabled` can still serve discovery and menu selections.
+- **Cash or external card.** An enabled register accepts `cash` with the amount received or `external_card` with the approved terminal reference. Cash receipts include change. Staff registers require a cashier bearer credential.
+
+## Tickets and receipts
+
+| REST operation | GraphQL operation |
+| --- | --- |
+| `POST /v1/places/{placeID}/selection` | `reviewSelection` |
+| `POST /v1/places/{placeID}/checkout` | `startCheckout` |
+| `GET /v1/checkout` | `checkout` |
+| `GET /v1/merchant/orders/{orderID}` | `merchantOrder` |
+| `POST /v1/places/{placeID}/counter-sales` | `completeCounterSale` |
+| `GET /v1/places/{placeID}/counter-sales/{receiptID}` | `counterReceipt` |
+
+Send selections as JSON. Fetch the latest storefront version before quoting.
+
+```json
+{
+  "version": "<current storefront version>",
+  "items": [{"id": "espresso", "quantity": 2}],
+  "tipMinor": 0
+}
+```
+
+Generate a private UUID v4 for the `Idempotency-Key` header on checkout and counter-sale requests. Retry an identical attempt with the same key. Recover a guest checkout with the original key as a bearer token. Merchant order reads use the merchant read token. A fresh request that encounters a catalog-version conflict (409) needs a new review of the revised prices.

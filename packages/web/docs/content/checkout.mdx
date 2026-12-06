@@ -1,0 +1,34 @@
+# Checkout and recovery
+
+The guest should approve a reviewed, versioned selection before the client starts checkout. The server creates an order reference, freezes the lines and amount, and binds the invoice to that order. A browser redirect only navigates to or from BTCPay.
+
+## Start an attempt
+
+Generate a random UUID v4 in the client. Save it and the exact selection before sending this mutation, then pass it in the `Idempotency-Key` HTTP header. A retry uses the same key, place, version, table and ordered items.
+
+```graphql
+mutation Pay($place: ID!, $selection: SelectionInput!) {
+  startCheckout(placeID: $place, selection: $selection) {
+    orderID state checkoutURL quote { amount currency }
+  }
+}
+```
+
+The fixture server returns `preview`. Elemental Pay’s [demo REST response](/docs/rest#payment-methods) includes the testnet unified address and the ticket-specific QR payload. For a live Open Merchant System deployment, set `ATLAS_URL`, `PAYMENT_PLACE_ID`, `BTCPAY_URL`, `BTCPAY_STORE_ID` and `BTCPAY_API_KEY` on the REST service. Use a store-scoped key with invoice creation and viewing permissions. The provider determines which crypto payment methods are enabled.
+
+## Recover an order
+
+Send the original key in `Authorization: Bearer <key>`. Read the current status with the following query.
+
+```graphql
+query Recover {
+  checkout { orderID state checkoutURL quote { lines { name quantity } } }
+}
+```
+
+`pending` means the reservation exists and its invoice is not visible yet. Retry the status read. `New` can include the provider checkout URL. `Processing` means payment has been observed. Fulfill against the frozen lines after verified `Settled`. Review expired, invalid or archived invoices before offering a replacement.
+
+## Merchant lookup
+
+Set `MERCHANT_READ_TOKEN` on the REST service. Merchant software can use it as a bearer token for `merchantOrder(id:)` with the online order reference from Till. Keep both guest and merchant tokens out of logs, QR codes, documentation and URLs. The merchant lookup returns the place, frozen quote and state.
+

@@ -1,0 +1,103 @@
+{
+  "hash": "762d7ccc8bf4",
+  "id": "cmp_status_pill",
+  "irVersion": 1,
+  "name": "StatusPill",
+  "params": [
+    {
+      "name": "label",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "default": false,
+      "name": "active",
+      "required": false,
+      "type": "boolean"
+    }
+  ],
+  "root": {
+    "children": [
+      {
+        "children": [],
+        "id": "n0.0",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "cond": {
+              "param": "active"
+            },
+            "else": {
+              "lit": "textMuted"
+            },
+            "then": {
+              "lit": "accent"
+            }
+          },
+          "name": {
+            "lit": "dot"
+          },
+          "size": {
+            "lit": 4
+          }
+        },
+        "type": "Icon"
+      },
+      {
+        "children": [],
+        "id": "n0.1",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "cond": {
+              "param": "active"
+            },
+            "else": {
+              "lit": "textMuted"
+            },
+            "then": {
+              "lit": "accent"
+            }
+          },
+          "content": {
+            "param": "label"
+          },
+          "typography": {
+            "lit": "small"
+          }
+        },
+        "type": "Text"
+      }
+    ],
+    "id": "n0",
+    "kind": "primitive",
+    "props": {
+      "align": {
+        "lit": "center"
+      },
+      "background": {
+        "cond": {
+          "param": "active"
+        },
+        "else": {
+          "lit": "surfaceRaised"
+        },
+        "then": {
+          "lit": "accentSoft"
+        }
+      },
+      "cornerRadius": {
+        "lit": "full"
+      },
+      "gap": {
+        "lit": 2
+      },
+      "padding": {
+        "lit": 2
+      }
+    },
+    "type": "HStack"
+  },
+  "source": "components/StatusPill.loom.tsx",
+  "version": "1.0.0"
+}

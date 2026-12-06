@@ -1,0 +1,13 @@
+query VenueCatalog($id: ID!) {
+  standardVersion
+  place(id: $id) {
+    id name category country region city coordinates serviceHours operatingStatus acceptedPayments license menuURL checkout registerMode
+    storefront {
+      version currency
+      sections {
+        id sourceID name
+        items { id name description priceMinor available dietIDs allergens }
+      }
+    }
+  }
+}

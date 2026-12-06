@@ -1,0 +1,58 @@
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "@id": "/spots/sample-cafe",
+  "name": "Sample café",
+  "hasMenu": {
+    "@type": "Menu",
+    "@id": "/spots/sample-cafe/menu",
+    "hasMenuSection": [
+      {
+        "@type": "MenuSection",
+        "@id": "/spots/sample-cafe/menu#section-coffee",
+        "name": "Coffee",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-espresso",
+            "identifier": "espresso",
+            "name": "Espresso",
+            "offers": {
+              "@type": "Offer",
+              "price": "2.75",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "suitableForDiet": "https://schema.org/VeganDiet"
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-flat-white",
+            "identifier": "flat-white",
+            "name": "Flat white",
+            "offers": {
+              "@type": "Offer",
+              "price": "4.25",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-iced-tea",
+            "identifier": "iced-tea",
+            "name": "Iced tea",
+            "offers": {
+              "@type": "Offer",
+              "price": "3.25",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/OutOfStock"
+            }
+          }
+        ]
+      }
+    ],
+    "inLanguage": "en",
+    "additionalType": "urn:merchant-system:service-period:all_day"
+  }
+}

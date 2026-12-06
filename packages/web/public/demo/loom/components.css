@@ -1,0 +1,33 @@
+:root {
+  --loom-accent:#38ff9e;
+  --loom-accentSoft:#173b2c;
+  --loom-textPrimary:#f1f6f2;
+  --loom-textMuted:#9daea7;
+  --loom-textSecondary:var(--loom-textMuted);
+  --loom-surfaceRaised:#202c2d;
+  --loom-raised:var(--loom-surfaceRaised);
+  --loom-selected:#143025;
+  --loom-radius-card:16px;
+  --loom-radius-full:999px;
+}
+[data-loom] {color:var(--loom-textPrimary);font-family:Inter,system-ui,sans-serif;line-height:1.45;}
+.loom-HStack,.loom-VStack {display:flex;min-width:0;}
+.loom-VStack {flex-direction:column;}
+.loom-Spacer {flex:1;}
+.loom-Icon {background:currentColor;border-radius:50%;flex:none;}
+.loom-Text {min-width:0;overflow-wrap:anywhere;}
+.loom-Text[data-type=headline],.loom-Text[data-type=title] {font-size:1rem;font-weight:600;}
+.loom-Text[data-type=address] {font: .8rem/1.35 "IBM Plex Mono",ui-monospace,Menlo,monospace;}
+.loom-Text[data-type=small],.loom-Text[data-type=caption] {font-size:.77rem;}
+[data-loom=StatusPill] {width:fit-content;}
+
+.product-key {position:relative;display:grid;align-content:center;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;}
+.product-key.picked {background:var(--selected);border-color:#38614b;}
+.product-key:has(.key-add:disabled) {background:var(--key);border-style:dashed;}
+.product-key .key-add {position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;padding:0;background:transparent;cursor:pointer;}
+.product-key .key-add:disabled {cursor:default;}
+.product-key:has(.key-add:hover:enabled) {border-color:#60866f;}
+.product-key .loom-HStack {flex-wrap:wrap;row-gap:.2rem;}
+.key-controls {display:inline-flex;align-items:center;gap:.3rem;margin-inline-start:auto;padding-inline-start:.25rem;color:var(--accent);font:.8rem/1 var(--mono);}
+.key-subtract {position:relative;display:grid;place-items:center;min-width:2rem;height:2rem;padding:0;border:1px solid #47725a;border-radius:50%;background:#10291e;color:var(--accent);font:1.2rem/1 var(--sans);cursor:pointer;}
+.key-subtract:hover:enabled,.key-subtract:active {background:#28563c;border-color:var(--accent);}

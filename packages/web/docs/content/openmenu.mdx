@@ -1,0 +1,50 @@
+# Import OpenMenu XML
+
+[OpenMenu.com](https://openmenu.com/) provides the restaurant feed supported here. OpenMenu Format describes a restaurant using an `omf` XML document. Menus contain groups, items, sizes and choices. Merchant System can turn a selected menu into a Till catalog draft or serve it directly as a guest menu. Download the [example XML](/docs/reference/openmenu.xml). [Publisher’s feed guide](https://openmenu.com/help/what-are-the-different-openmenu-urls-for-my-restaurant/)
+
+## Inspect the feed
+
+Use Python 3.9+ from the project root. The importer reads a local UTF-8 file. Download the merchant-authorized XML feed to that file before running it. Keep the original XML for future imports.
+
+```sh
+python3 packages/openmenu/import_menu.py experiments/fixtures/openmenu.xml --list
+```
+
+The example contains `day` and `late`. Select one by its UID or exact name. A single-menu feed needs no selector.
+
+## Import into Till
+
+```sh
+mkdir -p .local
+python3 packages/openmenu/import_menu.py experiments/fixtures/openmenu.xml \
+  --menu day --out .local/counter-menu.json
+```
+
+Open **Edit catalog → Import catalog** in Till, review the sections and availability, then publish to Atlas. The draft includes item identifiers, integer prices, availability, supported dietary flags, declared allergens and descriptions. An operator can update the same feed and reimport. Source UIDs preserve identity across renames. For items without UIDs the importer derives identity from the group and item name. Renaming those records changes their IDs.
+
+## Serve a feed directly
+
+```sh
+mkdir -p .local
+python3 packages/openmenu/import_menu.py experiments/fixtures/openmenu.xml \
+  --menu day --format place --place-id orchard --out .local/orchard.json
+OPENMENU_PLACE_FILE=.local/orchard.json PORT=4320 npm start
+```
+
+Open [Orchard Counter](http://127.0.0.1:4320/spots/orchard/menu). The large latte with vanilla costs GEL 8.25. Its waiter copy includes the size and flavour in the line name. For GraphQL against this instance, use `MERCHANT_API_URL=http://127.0.0.1:4320 GRAPHQL_ADDR=127.0.0.1:4321 npm run graphql`.
+
+The bundle uses the restaurant's published name, location, address and menu. It can appear alongside Atlas places when both sources are configured. Choose a distinct place ID for each mounted location. The server reads the bundle at startup. Regenerate it and restart after source edits. Standalone bundles support selection and waiter handoff. Use the Till/Atlas publication path to bind a live BTCPay store.
+
+## Pricing and availability
+
+| Feed feature | Result |
+| --- | --- |
+| Fixed price or sizes | Prices stay exact to two decimals. Each named size has its own fixed-price entry. |
+| Group and item options | Explicit minimum and maximum selections expand into individually priced variants. Group options apply to every item in that group. Ambiguous selection limits leave the row unavailable and generate a review message. |
+| Disabled flags | A disabled menu, group or item makes its descendant rows unavailable. |
+| Daily service window | A place bundle requires `--timezone` with an IANA zone and distinct HH:MM start and end times. Overnight service is supported. At the end time the API marks the items unavailable and reprices any fresh selection. A named period without clock times remains searchable and unavailable for sale pending review. Native Till drafts leave timed rows unavailable for manual review. |
+| Currency | USD, EUR, GBP, GEL and MXN are supported. Use `--currency` to resolve an ambiguous symbol. The importer never converts between ISO currencies. |
+| Missing price or excessive combinations | Import fails before replacing the output. Till limits each section to 100 items, including size and option combinations. |
+
+This is an import profile for restaurant commerce. The original feed remains the source for images, nutrition, marketing fields and proprietary extensions. The project does not issue OpenMenu IDs or publish XML back to OpenMenu. Field mappings were checked against the [publisher's XML reader](https://github.com/wp-plugins/open-menu/blob/master/toolbox/class-omf-reader.php) and an [archived sample](https://github.com/nearapogee/openmenu/blob/master/test/sample16.xml).
+

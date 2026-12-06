@@ -1,0 +1,15 @@
+# Catalog compatibility
+
+Use `Place.catalog` in GraphQL or `GET /v1/places/{id}/catalog` to retrieve the published Schema.org JSON-LD object. Use `Place.storefront` or the REST `/storefront` endpoint for a normalized view with prices, availability and a version.
+
+| Business | JSON-LD structure | Example |
+| --- | --- | --- |
+| Café or restaurant | `CafeOrCoffeeShop` or `Restaurant` → `hasMenu` → `MenuSection` → `MenuItem` → `Offer` | [Café JSON-LD](/docs/reference/menu.jsonld) |
+| Shop | `Store` → `hasOfferCatalog` → section `OfferCatalog` → `Offer.itemOffered` → `Product` | [Shop JSON-LD](/docs/reference/shop.jsonld) |
+
+The checkout reader accepts inline, sectioned catalogs with one unconditional offer per item and a stable item identifier. It requires an explicit in-stock offer to sell an item. Remote contexts, arbitrary JSON-LD graphs, conditional discounts and currency conversion are outside this fixed-price profile. See [Schema.org MenuItem](https://schema.org/MenuItem) and [OfferCatalog](https://schema.org/OfferCatalog).
+
+A selection sends only item IDs, quantities, the catalog version and an optional table label. The server derives totals from the current document. Currency amounts use integer hundredths in `priceMinor` and `totalMinor`. The provider receives an exact decimal string in `amount`. The guest refreshes a changed catalog and reviews its prices before starting checkout.
+
+
+The [metadata and search guide](/docs/menu-metadata) defines the stable IDs, translation fallback, time semantics and unknown-value handling.

@@ -1,0 +1,136 @@
+"""Whole minor units. JSON integer; totals can exceed GraphQL's signed 32-bit Int."""
+scalar MinorUnits
+"""Original Schema.org JSON-LD object, including provider-specific descriptive fields."""
+scalar JSON
+
+type Query {
+  """Implemented public merchant contract revision."""
+  standardVersion: String!
+  menuVocabulary(locale: String): MenuVocabulary!
+  menuItems(filter: MenuFilters): MenuSearch!
+  places(q: String, category: String): [Place!]!
+  place(id: ID!): Place
+  """Read an existing attempt with the guest's Authorization bearer header."""
+  checkout: Checkout
+  """Read an itemized order with the merchant's Authorization bearer header."""
+  merchantOrder(id: ID!): MerchantOrder
+  counterReceipt(placeID: ID!, id: ID!): CounterReceipt
+}
+
+type Mutation {
+  """Price the current selection without reserving an order."""
+  reviewSelection(placeID: ID!, selection: SelectionInput!): Quote
+  """Reserve or recover one checkout. Supply the private Idempotency-Key header."""
+  startCheckout(placeID: ID!, selection: SelectionInput!): Checkout
+  completeCounterSale(placeID: ID!, selection: SelectionInput!, tender: CounterTender!): CounterReceipt
+}
+
+enum OperatingStatus { open closed temporarily_closed }
+enum PublishedPaymentRail { ZEC BTC LIGHTNING }
+type Place {
+  id: ID!
+  name: String!
+  category: String!
+  city: String!
+  country: String
+  region: String
+  operatingStatus: OperatingStatus
+  """Outlet-declared rails. Use checkout to determine online checkout capability."""
+  acceptedPayments: [PublishedPaymentRail!]
+  address: String!
+  """WGS84 longitude followed by latitude."""
+  coordinates: [Float!]!
+  source: String!
+  license: String
+  demo: Boolean!
+  registerMode: String!
+  serviceHours: String
+  publishedBranch: Boolean!
+  atlasURL: String
+  osmURL: String
+  externalMenuURL: String
+  menuURL: String
+  checkout: String!
+  storefront: Storefront
+  catalog: JSON
+}
+
+type Storefront {
+  tipPercentages: [Int!]!
+  serviceWindow: ServiceWindow
+  catalogID: ID!
+  currency: String!
+  version: String!
+  sections: [Section!]!
+}
+type Section {
+  """Linked-data section IRI, when supplied."""
+  id: ID
+  """Publisher-local section identifier, stable across display name changes."""
+  sourceID: ID
+  name: String!
+  items: [Item!]!
+}
+type Item {
+  """Verbatim publisher declarations. Null means missing. An empty list makes no safety claim."""
+  allergens: [String!]
+  dietIDs: [DietID!]!
+  periodIDs: [ServicePeriodID!]!
+  languageTags: [String!]!
+  titles: [LocalizedText!]!
+  unmappedDiets: [String!]!
+  unmappedPeriods: [String!]!
+  unmappedLanguages: [String!]!
+  id: ID!
+  name: String!
+  description: String
+  url: String
+  priceMinor: MinorUnits!
+  available: Boolean!
+}
+input SelectionInput { version: String!, items: [ItemQuantity!]!, table: String, tipMinor: MinorUnits }
+input ItemQuantity { id: ID!, quantity: Int! }
+type Quote {
+  catalogID: ID!
+  placeName: String!
+  table: String
+  version: String!
+  currency: String!
+  amount: String!
+  subtotalMinor: MinorUnits
+  tipMinor: MinorUnits
+  totalMinor: MinorUnits!
+  lines: [Line!]!
+}
+type Line { id: ID!, name: String!, priceMinor: MinorUnits!, quantity: Int! }
+type Checkout { orderID: ID!, placeID: ID!, state: String!, checkoutURL: String, quote: Quote! }
+type MerchantOrder { orderID: ID!, placeID: ID!, state: String!, quote: Quote! }
+
+
+"""Cash received or a previously approved external card payment. Amounts are minor units."""
+input CounterTender { kind: String!, receivedMinor: MinorUnits!, reference: String }
+type CounterReceipt {
+  receiptID: ID!
+  placeID: ID!
+  createdAt: String!
+  state: String!
+  tender: String!
+  receivedMinor: MinorUnits!
+  changeMinor: MinorUnits!
+  terminalReference: String
+  quote: Quote!
+}
+
+enum DietID { DiabeticDiet GlutenFreeDiet HalalDiet HinduDiet KosherDiet LowCalorieDiet LowFatDiet LowLactoseDiet LowSaltDiet VeganDiet VegetarianDiet }
+
+enum ServicePeriodID { breakfast brunch lunch afternoon_tea dinner late_night all_day }
+
+enum WeekdayID { Monday Tuesday Wednesday Thursday Friday Saturday Sunday }
+
+type LocalizedText { text: String!, language: String }
+type MenuTerm { id: String!, uri: String!, label: String! }
+type MenuVocabulary { version: String!, locale: String!, labelLocales: [String!]!, diets: [MenuTerm!]!, periods: [MenuTerm!]!, weekdays: [MenuTerm!]! }
+type ServiceWindow { start: String!, end: String!, timeZone: String!, days: [WeekdayID!]! }
+input MenuFilters { placeID: ID, q: String, diet: [DietID!], period: [ServicePeriodID!], language: String, locale: String, servingAt: String, available: Boolean, limit: Int, offset: Int }
+type MenuHit { placeID: ID!, placeName: String!, sectionName: String!, version: String!, currency: String!, item: Item!, serviceWindow: ServiceWindow }
+type MenuSearch { vocabularyVersion: String!, total: Int!, offset: Int!, limit: Int!, items: [MenuHit!]! }

@@ -1,0 +1,1629 @@
+openapi: 3.1.0
+info:
+  title: Open Merchant API
+  version: 0.1.0-draft.1
+  description: Public discovery and versioned selection for Till and Atlas catalogs. Integer prices
+    use hundredths of the catalog currency. Private checkout uses a guest-generated UUID v4 as a
+    bearer capability.
+servers:
+  - url: ./
+paths:
+  /v1/places:
+    parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          enum:
+            - cafe
+            - restaurant
+            - shop
+    get:
+      operationId: listPlaces
+      summary: Find public merchant places
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Place"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/places/{placeID}:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+    get:
+      operationId: getPlace
+      summary: Read a public place
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Place"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/places/{placeID}/catalog:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+    get:
+      operationId: getCatalog
+      summary: Read the Schema.org JSON-LD catalog
+      responses:
+        "200":
+          description: Success
+          content:
+            application/ld+json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/places/{placeID}/storefront:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+    get:
+      operationId: getStorefront
+      summary: Read ordered sections, availability and catalog version
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Storefront"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/places/{placeID}/selection:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+    post:
+      operationId: priceSelection
+      summary: Price a waiter copy without creating an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Selection"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/places/{placeID}/checkout:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          description: Private random UUID v4. Reuse the same value and selection on retries.
+    post:
+      operationId: createCheckout
+      summary: Reserve or recover the guest's checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Selection"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkout"
+        "202":
+          description: Reservation exists. Check again for its invoice.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkout"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/checkout:
+    get:
+      operationId: getCheckout
+      summary: Read the latest verified state of this private checkout
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkout"
+        "202":
+          description: Reservation exists. Check again for its invoice.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Checkout"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - GuestKey: []
+  /v1/merchant/orders/{orderID}:
+    parameters:
+      - in: path
+        name: orderID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMerchantOrder
+      summary: Look up itemized lines and payment status by the order reference shown in Till
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantOrder"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - MerchantReader: []
+  /v1/places/{placeID}/counter-sales:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          description: Private random UUID v4. Reuse the same value and selection on retries.
+    post:
+      operationId: completeCounterSale
+      summary: Complete a table-free cash sale or record a previously approved terminal transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounterSaleInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CounterReceipt"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - RegisterToken: []
+        - {}
+  /v1/places/{placeID}/counter-sales/{receiptID}:
+    parameters:
+      - name: placeID
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+      - in: path
+        name: receiptID
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCounterReceipt
+      summary: Read the itemized counter receipt
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CounterReceipt"
+        "400":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - RegisterToken: []
+        - {}
+  /v1/menu-vocabulary:
+    parameters:
+      - in: query
+        name: locale
+        required: false
+        schema:
+          type: string
+    get:
+      operationId: menuVocabulary
+      summary: Read versioned terms and localized labels
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuVocabulary"
+        "400":
+          description: Invalid filter or locale
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Published source unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/menu-items:
+    parameters:
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: placeID
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: diet
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: "#/components/schemas/DietID"
+      - in: query
+        name: period
+        required: false
+        schema:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServicePeriodID"
+      - in: query
+        name: language
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: locale
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: servingAt
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: available
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      - in: query
+        name: offset
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+    get:
+      operationId: searchMenuItems
+      summary: Search published catalog items by stable metadata
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuSearch"
+        "400":
+          description: Invalid filter or locale
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request or upstream failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: Published source unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    GuestKey:
+      type: http
+      scheme: bearer
+      description: The original private Idempotency-Key.
+    MerchantReader:
+      type: http
+      scheme: bearer
+      description: Operator-issued read token for the merchant connection.
+    RegisterToken:
+      type: http
+      scheme: bearer
+      description: Cashier credential scoped to REGISTER_PLACE_ID. Fixture registers simulate sales
+        without a token.
+  schemas:
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+        name:
+          type: string
+        category:
+          enum:
+            - cafe
+            - restaurant
+            - shop
+        city:
+          type: string
+        address:
+          type: string
+        coordinates:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          description: Longitude, latitude (WGS 84).
+        source:
+          type: string
+        license:
+          type:
+            - string
+            - "null"
+        demo:
+          type: boolean
+        country: {type: [string, "null"]}
+        region: {type: [string, "null"]}
+        operatingStatus: {enum: [open, closed, temporarily_closed, null]}
+        acceptedPayments:
+          type: [array, "null"]
+          items: {enum: [ZEC, BTC, LIGHTNING]}
+        serviceHours:
+          type:
+            - string
+            - "null"
+          description: Optional local daily service hours with IANA time zone.
+        publishedBranch:
+          type: boolean
+        atlasURL:
+          type:
+            - string
+            - "null"
+        menuURL:
+          type:
+            - string
+            - "null"
+        checkout:
+          enum:
+            - disabled
+            - preview
+            - btcpay
+        osmURL:
+          type:
+            - string
+            - "null"
+          format: uri
+        externalMenuURL:
+          type:
+            - string
+            - "null"
+          format: uri
+        registerMode:
+          enum:
+            - disabled
+            - demo
+            - staff
+      required:
+        - id
+        - name
+        - category
+        - city
+        - address
+        - coordinates
+        - source
+        - license
+        - demo
+        - publishedBranch
+        - atlasURL
+        - menuURL
+        - checkout
+        - osmURL
+        - externalMenuURL
+        - registerMode
+      additionalProperties: false
+    Selection:
+      type: object
+      properties:
+        tipMinor:
+          type: integer
+          minimum: 0
+          maximum: 9999999999
+          default: 0
+          description: Voluntary tip in catalog currency minor units.
+        version:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        table:
+          type: string
+          pattern: ^[a-zA-Z0-9 -]{1,32}$
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                pattern: ^[a-z0-9-]{1,100}$
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 999
+            required:
+              - id
+              - quantity
+            additionalProperties: false
+          minItems: 1
+          maxItems: 100
+      required:
+        - version
+        - items
+      additionalProperties: false
+    Storefront:
+      type: object
+      properties:
+        tipPercentages:
+          type: array
+          maxItems: 5
+          uniqueItems: true
+          items: {type: integer, minimum: 1, maximum: 100}
+        catalogID:
+          type: string
+        currency:
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - GEL
+            - MXN
+        version:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              sourceID:
+                type: [string, "null"]
+                pattern: ^[a-z0-9-]{1,100}$
+              id:
+                type: string
+              name:
+                type: string
+              items:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StorefrontItem"
+            required:
+              - name
+              - items
+            additionalProperties: false
+        serviceWindow:
+          anyOf:
+            - $ref: "#/components/schemas/ServiceWindow"
+            - type: "null"
+      required:
+        - catalogID
+        - currency
+        - version
+        - sections
+        - serviceWindow
+      additionalProperties: false
+    Quote:
+      type: object
+      properties:
+        subtotalMinor: {type: integer, minimum: 0}
+        tipMinor: {type: integer, minimum: 0}
+        catalogID:
+          type: string
+        placeName:
+          type: string
+        table:
+          type:
+            - string
+            - "null"
+        version:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        currency:
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - GEL
+            - MXN
+        totalMinor:
+          type: integer
+          minimum: 0
+        amount:
+          type: string
+          pattern: ^[0-9]+\.[0-9]{2}$
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                pattern: ^[a-z0-9-]{1,100}$
+              name:
+                type: string
+              priceMinor:
+                type: integer
+                minimum: 0
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 999
+            required:
+              - id
+              - name
+              - priceMinor
+              - quantity
+            additionalProperties: false
+      required:
+        - catalogID
+        - placeName
+        - table
+        - version
+        - currency
+        - totalMinor
+        - amount
+        - lines
+      additionalProperties: false
+    Checkout:
+      type: object
+      properties:
+        orderID:
+          type: string
+          format: uuid
+        placeID:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+        quote:
+          $ref: "#/components/schemas/Quote"
+        state:
+          type: string
+          description: pending before an invoice is visible, preview for the local simulation, Archived for an
+            archived invoice, otherwise the verified Greenfield status (New, Processing, Settled,
+            Expired or Invalid).
+        paymentRequest:
+          type: object
+          description: Elemental Pay fixture request included in preview mode. The rate is in catalog currency per ZEC.
+          required: [address, amount, rate, uri]
+          properties:
+            address: {type: string, pattern: '^utest1'}
+            amount: {type: string, description: Decimal ZEC}
+            rate: {type: number, exclusiveMinimum: 0}
+            uri: {type: string, format: uri, pattern: '^zcash:'}
+          additionalProperties: false
+        checkoutURL:
+          type:
+            - string
+            - "null"
+      required:
+        - orderID
+        - placeID
+        - quote
+        - state
+        - checkoutURL
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+      additionalProperties: false
+    Offer:
+      type: object
+      properties:
+        "@type":
+          const: Offer
+        "@id":
+          type: string
+        price:
+          type: string
+          pattern: ^[0-9]{1,6}(\.[0-9]{1,2})?$
+        priceCurrency:
+          enum:
+            - USD
+            - EUR
+            - GBP
+            - GEL
+            - MXN
+        availability:
+          type: string
+        itemOffered:
+          $ref: "#/components/schemas/Product"
+      required:
+        - "@type"
+        - price
+        - priceCurrency
+      additionalProperties: false
+    Product:
+      type: object
+      properties:
+        "@type":
+          const: Product
+        identifier:
+          type: string
+          pattern: ^[a-z0-9-]{1,100}$
+        name:
+          oneOf:
+            - type: string
+            - type: object
+              properties:
+                "@value":
+                  type: string
+                "@language":
+                  type: string
+              required:
+                - "@value"
+            - type: array
+              items:
+                oneOf:
+                  - type: string
+                  - type: object
+                    properties:
+                      "@value":
+                        type: string
+                      "@language":
+                        type: string
+                    required:
+                      - "@value"
+      required:
+        - "@type"
+        - identifier
+        - name
+      additionalProperties: true
+    Catalog:
+      oneOf:
+        - $ref: "#/components/schemas/FoodPlace"
+        - $ref: "#/components/schemas/RetailPlace"
+    FoodPlace:
+      type: object
+      properties:
+        "@type":
+          enum:
+            - Restaurant
+            - CafeOrCoffeeShop
+        "@context":
+          const: https://schema.org
+        hasMenu:
+          type: object
+          properties:
+            "@type":
+              const: Menu
+            "@id":
+              type: string
+            hasMenuSection:
+              oneOf:
+                - type: array
+                  items:
+                    type: object
+                    properties:
+                      "@type":
+                        const: MenuSection
+                      hasMenuItem:
+                        oneOf:
+                          - type: array
+                            items:
+                              type: object
+                              properties:
+                                "@type":
+                                  const: MenuItem
+                                identifier:
+                                  type: string
+                                  pattern: ^[a-z0-9-]{1,100}$
+                                name:
+                                  oneOf:
+                                    - type: string
+                                    - type: object
+                                      properties:
+                                        "@value":
+                                          type: string
+                                        "@language":
+                                          type: string
+                                      required:
+                                        - "@value"
+                                    - type: array
+                                      items:
+                                        oneOf:
+                                          - type: string
+                                          - type: object
+                                            properties:
+                                              "@value":
+                                                type: string
+                                              "@language":
+                                                type: string
+                                            required:
+                                              - "@value"
+                                offers:
+                                  $ref: "#/components/schemas/Offer"
+                              required:
+                                - "@type"
+                                - identifier
+                                - name
+                                - offers
+                              additionalProperties: true
+                          - type: object
+                            properties:
+                              "@type":
+                                const: MenuItem
+                              identifier:
+                                type: string
+                                pattern: ^[a-z0-9-]{1,100}$
+                              name:
+                                oneOf:
+                                  - type: string
+                                  - type: object
+                                    properties:
+                                      "@value":
+                                        type: string
+                                      "@language":
+                                        type: string
+                                    required:
+                                      - "@value"
+                                  - type: array
+                                    items:
+                                      oneOf:
+                                        - type: string
+                                        - type: object
+                                          properties:
+                                            "@value":
+                                              type: string
+                                            "@language":
+                                              type: string
+                                          required:
+                                            - "@value"
+                              offers:
+                                $ref: "#/components/schemas/Offer"
+                            required:
+                              - "@type"
+                              - identifier
+                              - name
+                              - offers
+                            additionalProperties: true
+                    required:
+                      - "@type"
+                      - hasMenuItem
+                    additionalProperties: true
+                - type: object
+                  properties:
+                    "@type":
+                      const: MenuSection
+                    hasMenuItem:
+                      oneOf:
+                        - type: array
+                          items:
+                            type: object
+                            properties:
+                              "@type":
+                                const: MenuItem
+                              identifier:
+                                type: string
+                                pattern: ^[a-z0-9-]{1,100}$
+                              name:
+                                oneOf:
+                                  - type: string
+                                  - type: object
+                                    properties:
+                                      "@value":
+                                        type: string
+                                      "@language":
+                                        type: string
+                                    required:
+                                      - "@value"
+                                  - type: array
+                                    items:
+                                      oneOf:
+                                        - type: string
+                                        - type: object
+                                          properties:
+                                            "@value":
+                                              type: string
+                                            "@language":
+                                              type: string
+                                          required:
+                                            - "@value"
+                              offers:
+                                $ref: "#/components/schemas/Offer"
+                            required:
+                              - "@type"
+                              - identifier
+                              - name
+                              - offers
+                            additionalProperties: true
+                        - type: object
+                          properties:
+                            "@type":
+                              const: MenuItem
+                            identifier:
+                              type: string
+                              pattern: ^[a-z0-9-]{1,100}$
+                            name:
+                              oneOf:
+                                - type: string
+                                - type: object
+                                  properties:
+                                    "@value":
+                                      type: string
+                                    "@language":
+                                      type: string
+                                  required:
+                                    - "@value"
+                                - type: array
+                                  items:
+                                    oneOf:
+                                      - type: string
+                                      - type: object
+                                        properties:
+                                          "@value":
+                                            type: string
+                                          "@language":
+                                            type: string
+                                        required:
+                                          - "@value"
+                            offers:
+                              $ref: "#/components/schemas/Offer"
+                          required:
+                            - "@type"
+                            - identifier
+                            - name
+                            - offers
+                          additionalProperties: true
+                  required:
+                    - "@type"
+                    - hasMenuItem
+                  additionalProperties: true
+          required:
+            - "@type"
+            - "@id"
+            - hasMenuSection
+          additionalProperties: true
+      required:
+        - "@type"
+        - "@context"
+        - hasMenu
+      additionalProperties: true
+    RetailPlace:
+      type: object
+      properties:
+        "@type":
+          const: Store
+        "@context":
+          const: https://schema.org
+        hasOfferCatalog:
+          type: object
+          properties:
+            "@type":
+              const: OfferCatalog
+            "@id":
+              type: string
+            itemListElement:
+              oneOf:
+                - type: array
+                  items:
+                    type: object
+                    properties:
+                      "@type":
+                        const: OfferCatalog
+                      itemListElement:
+                        oneOf:
+                          - type: array
+                            items:
+                              allOf:
+                                - $ref: "#/components/schemas/Offer"
+                                - required:
+                                    - itemOffered
+                          - allOf:
+                              - $ref: "#/components/schemas/Offer"
+                              - required:
+                                  - itemOffered
+                    required:
+                      - "@type"
+                      - itemListElement
+                    additionalProperties: true
+                - type: object
+                  properties:
+                    "@type":
+                      const: OfferCatalog
+                    itemListElement:
+                      oneOf:
+                        - type: array
+                          items:
+                            allOf:
+                              - $ref: "#/components/schemas/Offer"
+                              - required:
+                                  - itemOffered
+                        - allOf:
+                            - $ref: "#/components/schemas/Offer"
+                            - required:
+                                - itemOffered
+                  required:
+                    - "@type"
+                    - itemListElement
+                  additionalProperties: true
+          required:
+            - "@type"
+            - "@id"
+            - itemListElement
+          additionalProperties: true
+      required:
+        - "@type"
+        - "@context"
+        - hasOfferCatalog
+      additionalProperties: true
+    MerchantOrder:
+      type: object
+      properties:
+        orderID:
+          type: string
+          format: uuid
+        placeID:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,99}$
+        quote:
+          $ref: "#/components/schemas/Quote"
+        state:
+          type: string
+          description: pending before an invoice is visible, preview for the local simulation, Archived for an
+            archived invoice, otherwise the verified Greenfield status (New, Processing, Settled,
+            Expired or Invalid).
+      required:
+        - orderID
+        - placeID
+        - quote
+        - state
+      additionalProperties: false
+    CounterTender:
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              const: cash
+            receivedMinor:
+              type: integer
+              minimum: 0
+              maximum: 9999999999
+          required:
+            - kind
+            - receivedMinor
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              const: external_card
+            receivedMinor:
+              type: integer
+              minimum: 0
+              maximum: 9999999999
+            reference:
+              type: string
+              pattern: ^[a-zA-Z0-9._-]{1,80}$
+          required:
+            - kind
+            - receivedMinor
+            - reference
+          additionalProperties: false
+    CounterSaleInput:
+      type: object
+      properties:
+        selection:
+          allOf:
+            - $ref: "#/components/schemas/Selection"
+            - not:
+                required:
+                  - table
+        tender:
+          $ref: "#/components/schemas/CounterTender"
+      required:
+        - selection
+        - tender
+      additionalProperties: false
+    CounterReceipt:
+      type: object
+      properties:
+        receiptID:
+          type: string
+          format: uuid
+        placeID:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        state:
+          enum:
+            - preview
+            - completed
+        tender:
+          enum:
+            - cash
+            - external_card
+        receivedMinor:
+          type: integer
+          minimum: 0
+          maximum: 9999999999
+        changeMinor:
+          type: integer
+          minimum: 0
+          maximum: 9999999999
+        terminalReference:
+          type:
+            - string
+            - "null"
+        quote:
+          $ref: "#/components/schemas/Quote"
+      required:
+        - receiptID
+        - placeID
+        - createdAt
+        - state
+        - tender
+        - receivedMinor
+        - changeMinor
+        - terminalReference
+        - quote
+      additionalProperties: false
+    DietID:
+      type: string
+      enum:
+        - DiabeticDiet
+        - GlutenFreeDiet
+        - HalalDiet
+        - HinduDiet
+        - KosherDiet
+        - LowCalorieDiet
+        - LowFatDiet
+        - LowLactoseDiet
+        - LowSaltDiet
+        - VeganDiet
+        - VegetarianDiet
+    ServicePeriodID:
+      type: string
+      enum:
+        - breakfast
+        - brunch
+        - lunch
+        - afternoon_tea
+        - dinner
+        - late_night
+        - all_day
+    WeekdayID:
+      type: string
+      enum:
+        - Monday
+        - Tuesday
+        - Wednesday
+        - Thursday
+        - Friday
+        - Saturday
+        - Sunday
+    MenuTerm:
+      type: object
+      properties:
+        id:
+          type: string
+        uri:
+          type: string
+        label:
+          type: string
+      required:
+        - id
+        - uri
+        - label
+      additionalProperties: false
+    MenuVocabulary:
+      type: object
+      properties:
+        version:
+          type: string
+        locale:
+          type: string
+        labelLocales:
+          type: array
+          items:
+            type: string
+        diets:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuTerm"
+        periods:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuTerm"
+        weekdays:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuTerm"
+      required:
+        - version
+        - locale
+        - labelLocales
+        - diets
+        - periods
+        - weekdays
+      additionalProperties: false
+    ServiceWindow:
+      type: object
+      properties:
+        start:
+          type: string
+        end:
+          type: string
+        timeZone:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekdayID"
+      required:
+        - start
+        - end
+        - timeZone
+        - days
+      additionalProperties: false
+    StorefrontItem:
+      type: object
+      properties:
+        allergens:
+          type: [array, "null"]
+          maxItems: 20
+          items: {type: string, minLength: 1, maxLength: 200}
+        id:
+          type: string
+          pattern: ^[a-z0-9-]{1,100}$
+        name:
+          type: string
+        priceMinor:
+          type: integer
+          minimum: 0
+        available:
+          type: boolean
+        description:
+          type: string
+        url:
+          type: string
+        dietIDs:
+          type: array
+          items:
+            $ref: "#/components/schemas/DietID"
+        periodIDs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServicePeriodID"
+        languageTags:
+          type: array
+          items:
+            type: string
+        titles:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+              language:
+                type:
+                  - string
+                  - "null"
+            required:
+              - text
+              - language
+            additionalProperties: false
+        unmappedDiets:
+          type: array
+          items:
+            type: string
+        unmappedLanguages:
+          type: array
+          items:
+            type: string
+        unmappedPeriods:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - priceMinor
+        - available
+        - dietIDs
+        - periodIDs
+        - languageTags
+        - titles
+        - unmappedDiets
+        - unmappedLanguages
+        - unmappedPeriods
+      additionalProperties: false
+    MenuSearch:
+      type: object
+      properties:
+        vocabularyVersion:
+          type: string
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+        offset:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              placeID:
+                type: string
+              placeName:
+                type: string
+              sectionName:
+                type: string
+              currency:
+                type: string
+              version:
+                type: string
+              item:
+                $ref: "#/components/schemas/StorefrontItem"
+              serviceWindow:
+                anyOf:
+                  - $ref: "#/components/schemas/ServiceWindow"
+                  - type: "null"
+            required:
+              - placeID
+              - placeName
+              - sectionName
+              - currency
+              - version
+              - item
+              - serviceWindow
+            additionalProperties: false
+      required:
+        - vocabularyVersion
+        - total
+        - limit
+        - offset
+        - items
+      additionalProperties: false

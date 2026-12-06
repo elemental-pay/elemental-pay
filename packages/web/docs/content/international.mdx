@@ -1,0 +1,64 @@
+# Can Merchant System replace Expirenza?
+
+**A café can pilot the QR menu, waiter handoff and Quick Service register today. A restaurant that relies on live POS bills, integrated card payments, local fiscal receipts or staff payouts still needs its existing system.** This assessment covers the merchant server and web clients. Till’s native staff tools are identified separately. Reviewed 22 November 2026. [Expirenza by mono](https://expz.monobank.ua/) · [POS capability matrix](https://docs.expirenza.com/matrix)
+
+## Capability comparison
+
+| Merchant task | Working in this project | Required for replacement |
+| --- | --- | --- |
+| Find a place and read its menu | Atlas/OSM place discovery, linked merchant catalogs, map, dietary and language filters, reusable table links, paper menus and stickers | Merchant onboarding, catalog freshness monitoring and regional map coverage |
+| Order from a table | Guest builds a selection and shows or prints the waiter copy. Catalog versions protect against stale pricing | Resolve an authenticated POS table and current bill, send selected modifiers, acknowledge kitchen delivery once and synchronize stop lists |
+| Pay the bill | Quick Service records cash and change, or an already-approved external terminal reference. Crypto can open a bound BTCPay invoice and recover provider state | Hosted card and terminal acquiring, split/partial balances, refunds and end-of-day reconciliation across tenders |
+| Leave a tip | Voluntary amount in the guest and cashier quotes, invoice total and receipt, with outlet-level suggested percentages | Employee attribution, pooling, tip adjustments/refunds, disbursements and payroll exports. Till already models staff allocations in its native app |
+| Run the restaurant | Till/Atlas publication, counter tickets, merchant order lookup | Reservations, guest feedback, CRM, notifications and operational reporting for parity with the broader mono product |
+| Issue a local tax receipt | Itemized commercial receipt and frozen catalog amounts | Local tax calculation, fiscal registration, numbering, invoice transmission and auditable corrections where applicable |
+
+Expirenza’s supported operations vary by POS. Its envelope and order-from-menu operation give an adapter concrete request IDs, bill/table references and delivery semantics to implement. A Lightspeed-style Quick Service sale exercises counter workflow. A production connector also needs vendor-specific synchronization and certification. [Message format](https://docs.expirenza.com/api/messages) · [Order from menu](https://docs.expirenza.com/api/messages/order-from-menu.md) · [Booking](https://docs.expirenza.com/features/booking) · [Quick Service profile](/docs/quick-service)
+
+## Country and outlet tax model
+
+Today the server treats the published catalog price as the final item price. USD, EUR, GBP, GEL and MXN are supported with two decimal places. The New York tax breakdown in Figma is a design example. The following table defines acceptance cases for a future tax adapter.
+
+| Pilot case | Determining inputs | Expected result |
+| --- | --- | --- |
+| Prepared coffee sold in New York City | Verified outlet, product classification, pickup on premises, USD, exclusive price | With invoice-level half-up rounding, $9.75 × 8.875% produces $0.87. A voluntary $1.95 tip gives $12.57. The example combines 4% state, 4.5% city and 0.375% district. Preserve jurisdiction allocations and reconcile rounding to the displayed total. [NYC rates](https://portal.311.nyc.gov/article/?kanumber=KA-01675) · [NY gratuities and service charges](https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/gratuities.htm) |
+| UK café with takeaway | Item class, hot/cold preparation, consumption on premises, VAT registration and effective date | Test a qualifying cold takeaway sandwich, the same sandwich eaten on site, a standard-rated drink and a mandatory service charge on a catering bill. For an inclusive £12 line at 20%, show £10 net and £2 VAT. A freely given tip is outside VAT under HMRC guidance. [Catering VAT](https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091) · [HMRC gratuities](https://www.gov.uk/government/publications/e24-tips-gratuities-service-charges-and-troncs/guidance-on-tips-gratuities-service-charges-and-troncs) |
+| Japan mixed basket | Food, alcohol, takeaway versus dining in, JPY exponent and invoice rounding | Exercise eligible food at the reduced rate alongside standard-rated alcohol or restaurant service. The ledger must represent yen without two-decimal assumptions. [National Tax Agency guide](https://www.nta.go.jp/english/taxes/consumption_tax/pdf/2023/general_02.pdf) |
+| French restaurant collecting covered cash-register payments | Merchant VAT status, sale scope, applicable exemptions, approved cash-system evidence | Assess integrity, security, retention and archival requirements for the merchant’s configuration before issuing local fiscal documents. [French tax administration](https://www.impots.gouv.fr/professionnel/questions/quel-est-le-champ-dapplication-de-lobligation-de-detenir-un-logiciel-de) |
+
+The proposed contract takes outlet ID and verified address, service mode and destination, tax registration, sale timestamp and zone, product and modifier tax codes, discounts, fees and whether the price includes tax. Diet and menu-section IDs serve search. Assign tax codes independently. Version each rule pack by jurisdiction and effective dates. Use rational rates, explicit currency exponents, configured rounding units and per-line or invoice rounding.
+
+Freeze the accepted quote with gross, net, applied rule IDs, taxable bases, component amounts, allocated discounts, service charges, voluntary tip, cash-rounding adjustment and final due. Give every tender the same quote ID. Keep tax in the accounting currency and retain any crypto asset amount, rate, timestamp and invoice reference separately. Refund against the original lines and tax allocation. Preserve immutable corrections and any authority-issued fiscal reference. An unknown jurisdiction, item class or rate requires merchant review before a tax-managed sale can close.
+
+## Voluntary tips
+
+The product offers the presets below when the operator selects that profile for an outlet. They are editable product choices. An outlet can override the whole list. The customer always starts at zero and can enter a custom amount in the catalog currency. An unconfigured outlet offers zero and custom. Region selection is independent of the visitor’s language, currency or IP address.
+
+| Outlet profile | Suggested buttons |
+| --- | --- |
+| US | 15%, 18%, 20% |
+| GB | 5%, 10%, 12% |
+| DE | 5%, 10% |
+| FR, JP or other unconfigured region | Custom amount only, alongside no tip |
+
+For a service-included venue, configure an empty percentage list. France distinguishes the optional pourboire from service included in the price. UK guidance distinguishes voluntary tips and compulsory service charges. The US IRS distinguishes discretionary tips from employer-imposed service charges for reporting. Model a compulsory fee as its own line with its applicable tax treatment. [French consumer authority](https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/pourboire) · [HMRC](https://www.gov.uk/government/publications/e24-tips-gratuities-service-charges-and-troncs/guidance-on-tips-gratuities-service-charges-and-troncs) · [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/tip-recordkeeping-and-reporting)
+
+Configure per-place suggestions on the REST server. Percentages use the published item subtotal, which can include tax in the merchant’s price. The proposed tax adapter must expose the eligible base explicitly before the UI can advertise a pre-tax percentage in every market.
+
+```sh
+TIP_POLICIES='{"sample-cafe":{"region":"US"},"berlin-cafe":{"region":"DE","percentages":[5,8,10]}}' npm start
+```
+
+Clients read `storefront.tipPercentages` and post an explicit `tipMinor` with the selection. For 550 minor units at 20%, the guest authorizes 110 and receives a quote for 660. Cash of 1,000 returns 340 in change. External card approval must exactly cover 660. A BTCPay invoice uses the same 6.60 amount. A changed tip needs a fresh approval and idempotency key. Historical quotes can omit the new subtotal and tip fields.
+
+## Tender and launch gates
+
+| Area | Pilot exit test |
+| --- | --- |
+| Card | Select a licensed local acquirer with supported merchant, currency and hardware. Exercise authentication, decline, timeout, duplicate callback, capture, refund and payout reconciliation. Retain tokenized references. Verify card-present and online coverage separately. [Terminal regional support](https://docs.stripe.com/terminal/payments/regional) |
+| Crypto | Bind the right store and allowed rails to the outlet. Exercise an actual paid test invoice, expiry, partial/late payments, confirmations, refunds and fiat reconciliation. The project’s automated tests use a simulated provider. Confirm settlement before fulfillment. [BTCPay invoice states](https://docs.btcpayserver.org/Invoices/) |
+| Cash | Verify accepted denominations, cash-only rounding, change, float, paid-outs, drawer close and reversals. Reconcile the counted drawer to receipts and tipped cash. |
+| Tips and tax | Have the local merchant and accountant sign off representative baskets, tax receipt samples, service-charge treatment, staff distributions and negative corrections. Include fee allocation, a rate change, returns and cash rounding. |
+| POS and operations | Reconcile simultaneous orders, closed/reopened tables, offline recovery, split balances and kitchen acknowledgements against that merchant’s installed POS. Check backups and independent recovery. |
+
+A sensible first launch is one café, one acquiring partner and one validated jurisdiction. Publish a coverage matrix by country **and** subdivision, currency, tender, fiscal provider and POS version. Add a country when its acceptance pack and merchant reconciliation pass. This keeps one international API while making each deployment’s actual capabilities visible.

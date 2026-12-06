@@ -1,0 +1,34 @@
+# Publish from Till
+
+In Till, open **Branches**, configure the Atlas service origin and merchant-scoped token, and select the branch. Save its catalog, turn on public listing and publish. Atlas returns the branch revision and exposes the public place and its catalog.
+
+## Connect the API
+
+```sh
+ATLAS_URL=https://atlas.example npm start
+```
+
+Replace the example origin with your Atlas deployment. Get the branch identifier from `GET /v1/places`. The public service can read the catalog without the merchant's Atlas token. Branch publication remains authenticated in Till.
+
+Atlas serves the machine-readable menu at `/spots/{spotID}/menu/data?format=jsonld`. Its native `/menu/data` view carries the full Till catalog. A new selection always checks current publication and catalog version. Hiding a branch removes its menu from new guest requests. Existing reserved orders retain their snapshots.
+
+## Connect existing Atlas signs
+
+See also the [federated publication proposal](#federated-publication-proposal) for a merchant-hosted source.
+
+On the Atlas server set `MERCHANT_GRAPHQL_URL` to the merchant GraphQL endpoint and `MERCHANT_GUEST_ORIGIN` to the public guest origin. Use HTTPS for deployed services. For local defaults these values are `http://127.0.0.1:4318/graphql` and `http://127.0.0.1:4317`. Keep `ATLAS_URL` on the merchant server pointed at this Atlas. The guest page verifies the public place ID and menu path before offering **Build a selection**. The guest’s optional table label survives the handoff. Atlas can continue to serve its native menu when the merchant service is unavailable.
+
+## Give guests a QR
+
+Open the branch's menu in the merchant guest client, expand **Menu QR sign**, and optionally enter a table label. Print from a guest-reachable HTTPS origin. The QR holds the place URL and table label. A guest can use **Review selection** for a waiter copy or open checkout if the branch has a connected provider.
+
+The map uses MapLibre and OpenStreetMap. A local GeoJSON extract can supplement Atlas through `OSM_PLACES_FILE`. Link reviewed OSM objects to Atlas branches using `OSM_LINKS_FILE`. A map pin alone grants no payment capability.
+
+## Federated publication proposal
+
+Till is the editing surface for Till venues. An independently operated merchant site can implement the same public API using its own back office. Its operator publishes a canonical HTTPS origin, stable outlet and catalog IDs, public menu, working hours, accepted payment capabilities and guest checkout link. Atlas reads that endpoint and indexes the public information for discovery. The merchant can run the menu and checkout independently of Atlas.
+
+Identify each imported outlet by its publisher origin and local outlet ID so two shops can safely use the same local ID. Refresh on a changed revision, expire stale capability information and honor explicit withdrawals. A guest starting an order follows the merchant link and obtains current availability and a fresh quote from that origin. The public feed excludes viewing keys, payment credentials, customer addresses and private order records.
+
+The running reference currently uses Till’s authenticated push to Atlas described above. Pulling from independent merchant origins is the next federation step. Its acceptance test should publish two independent shops with the same local ID, change Sunday hours in one shop, then withdraw that outlet and verify that the other listing is unaffected.
+

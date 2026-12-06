@@ -1,0 +1,38 @@
+# Your first merchant request
+
+Find a place, read its menu and price a selection from the guest's phone or your own application. The reference system exposes REST and GraphQL over the same catalog and checkout ledger.
+
+Implementing an independent client or POS adapter? Start with the [venue standard](/docs/standard), run its conformance probe, and review the [release audit](/docs/release-audit).
+
+## Try the Elemental Pay fixture
+
+Open the [demo register](/demo) or read the [sample café storefront](/demo/v1/places/sample-cafe/storefront). The demo REST base is `/demo/v1`. Its café and shop use fixed USD and EUR quotes for Zcash testnet QR requests. [REST and payment reference](/docs/rest)
+
+## Run the upstream services
+
+The examples in these guides use a standalone **Open Merchant System checkout**. In that repository, run `npm start` for REST on port 4317 and `npm run graphql` in a second terminal for the GraphQL gateway on port 4318. The Elemental Pay workspace serves these Nextra guides and its fixture REST API on port 4320.
+
+## Read a menu
+
+```sh
+curl -s http://127.0.0.1:4318/graphql \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"{ place(id: \"sample-cafe\") { name storefront { currency version sections { name items { id name priceMinor available } } } } }"}'
+```
+
+The café lists an espresso at **275 minor units**, or USD 2.75. Keep the returned version when building a selection. One espresso and two flat whites produce a waiter copy for USD 11.25.
+
+## Choose a workflow
+
+| Starting point | Guide |
+| --- | --- |
+| A shop or café counter | [Run a Quick Service sale](/docs/quick-service) |
+| An existing Till branch | [Publish the branch and menu through Atlas](/docs/atlas) |
+| An OpenMenu XML feed | [Convert a feed into a Till draft or a live guest menu](/docs/openmenu) |
+| A marketplace or POS client | [Query places and submit a selection](/docs/graphql) |
+| Print or design a menu | [Paper menus and table stickers](/docs/print) · [Figma and design language](/docs/design-system) |
+| Assess an international rollout | [Tax, tenders, tipping and Expirenza coverage](/docs/international) |
+| A merchant BTCPay store | [Accept crypto and recover the invoice](/docs/checkout) |
+
+Use the [GraphQL schema](/docs/reference/schema.graphql.txt) or [OpenAPI contract](/docs/reference/openapi.yaml) to generate client types.
+

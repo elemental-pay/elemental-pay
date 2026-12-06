@@ -1,0 +1,105 @@
+{
+  "hash": "b611ea0c9972",
+  "id": "cmp_atlas_place_facts",
+  "irVersion": 1,
+  "name": "PlaceFacts",
+  "params": [
+    {
+      "name": "cuisine",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "address",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "hours",
+      "required": true,
+      "type": "string"
+    }
+  ],
+  "root": {
+    "children": [
+      {
+        "children": [],
+        "id": "n0.0",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "accent"
+          },
+          "content": {
+            "lit": "AT A GLANCE"
+          },
+          "typography": {
+            "lit": "caption"
+          }
+        },
+        "type": "Text"
+      },
+      {
+        "children": [],
+        "id": "n0.1",
+        "kind": "primitive",
+        "props": {
+          "content": {
+            "param": "cuisine"
+          },
+          "typography": {
+            "lit": "title"
+          }
+        },
+        "type": "Text"
+      },
+      {
+        "children": [],
+        "id": "n0.2",
+        "kind": "primitive",
+        "props": {
+          "content": {
+            "param": "address"
+          }
+        },
+        "type": "Text"
+      },
+      {
+        "children": [],
+        "id": "n0.3",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "textSecondary"
+          },
+          "content": {
+            "param": "hours"
+          }
+        },
+        "type": "Text"
+      }
+    ],
+    "id": "n0",
+    "kind": "primitive",
+    "props": {
+      "background": {
+        "lit": "selected"
+      },
+      "cornerRadius": {
+        "lit": "card"
+      },
+      "gap": {
+        "lit": 3
+      },
+      "padding": {
+        "lit": 4
+      },
+      "width": {
+        "lit": "fill"
+      }
+    },
+    "type": "VStack"
+  },
+  "source": "packages/merchants/src/shared/PlaceFacts.loom.tsx",
+  "version": "1.0.0"
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><link rel="icon" href="/layers.svg"><link rel="stylesheet" href="/theme.css">
+<title>Branch map · Elemental Pay</title>
+  <link rel="stylesheet" href="/demo/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/demo/app.css">
+  <link rel="stylesheet" href="/demo/loom/components.css">
+  <link rel="stylesheet" href="/demo/places.css">
+</head>
+<body class="explorer">
+  <header class="topbar"><a class="brand" href="/"><span class="mark" aria-hidden="true"></span><b>elemental</b><span>pay</span></a>
+    <nav aria-label="Workspace"><a href="/demo">Register</a><a aria-current="page" href="/demo/places">Branch map</a><a href="/demo/menus">Menu search</a></nav>
+  </header>
+  <svg aria-hidden="true" class="icon-library" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-cafe" viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Zm13 1h2a3 3 0 0 1 0 6h-2M3 22h16M8 3v2m4-2v2"/></symbol>
+    <symbol id="icon-shop" viewBox="0 0 24 24"><path d="m3 9 2-5h14l2 5m-18 0v2a3 3 0 0 0 5 2 3 3 0 0 0 4 0 3 3 0 0 0 4 0 3 3 0 0 0 5-2V9ZM5 14v7h14v-7m-9 7v-5h4v5"/></symbol>
+    <symbol id="icon-restaurant" viewBox="0 0 24 24"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18m11 0V3c-3 2-4 6-4 10h4"/></symbol>
+  </svg>
+  <main class="directory">
+    <section class="directory-panel" aria-labelledby="map-title">
+      <h1 id="map-title">Branch map</h1>
+      <p id="dataset"></p>
+      <label for="search">Find a place</label><input id="search" type="search" placeholder="Name, address or city">
+      <label for="category">Category</label><select id="category"><option value="">All places</option><option value="cafe">Cafés</option><option value="restaurant">Restaurants</option><option value="shop">Shops</option></select>
+      <p id="notice" role="status">Loading places…</p>
+      <div id="places"></div>
+    </section>
+    <section class="map-shell" aria-label="Place map"><div id="map"></div><p id="map-status" role="status" hidden></p></section>
+  </main>
+  <dialog id="place-drawer" aria-labelledby="drawer-title" aria-describedby="drawer-subtitle">
+    <div class="drawer-header">
+      <div><h2 id="drawer-title"></h2><p id="drawer-subtitle"></p></div>
+      <button type="button" class="close" id="drawer-close" aria-label="Close place details" autofocus>×</button>
+    </div>
+    <div class="drawer-tabs" role="tablist" aria-label="Place details">
+      <button id="about-tab" role="tab" aria-controls="about-panel" aria-selected="true">About</button>
+      <button id="menu-tab" role="tab" aria-controls="menu-panel" aria-selected="false" tabindex="-1">Menu</button>
+    </div>
+    <div class="drawer-scroll">
+      <section id="about-panel" role="tabpanel" aria-labelledby="about-tab" tabindex="0">
+        <img id="branch-image" src="/cafe-counter.jpg" width="1448" height="1086" alt="" hidden>
+        <div id="facts"></div>
+        <div class="place-actions"><a id="directions" target="_blank" rel="noreferrer">Directions ↗</a><button type="button" id="save-place" aria-pressed="false">Save place</button></div>
+        <section id="menu-preview" aria-labelledby="preview-title" hidden>
+          <div class="preview-heading">
+            <h3 id="preview-title">Menu preview</h3>
+            <button type="button" id="view-full-menu" hidden></button>
+          </div>
+          <p id="preview-status" role="status"></p>
+          <div id="preview-items"></div>
+        </section>
+        <div id="sources"></div>
+      </section>
+      <section id="menu-panel" role="tabpanel" aria-labelledby="menu-tab" tabindex="0" hidden>
+        <p id="menu-status" role="status"></p><div id="drawer-menu"></div>
+      </section>
+    </div>
+    <div class="drawer-footer" id="drawer-links"></div>
+  </dialog>
+  <script src="/demo/vendor/maplibre-gl.js"></script><script src="/demo/vendor/maplibre-worker.js"></script>
+  <script type="module" src="/demo/places.js"></script>
+</body></html>

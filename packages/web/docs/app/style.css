@@ -1,0 +1,5 @@
+.dark {--nextra-bg: 11, 18, 19;}
+.docs-brand {display:inline-flex;align-items:center;gap:.32rem;font:650 1.2rem/1 system-ui,sans-serif;letter-spacing:-.05em;}
+.docs-brand img {margin-right:.25rem;padding:5px;border-radius:8px;background:#38ff9e;}
+.docs-brand span {font:500 1rem/1 ui-monospace,monospace;color:#168657;}
+.dark .docs-brand span {color:#38ff9e;}

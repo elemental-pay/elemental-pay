@@ -1,0 +1,56 @@
+# Venue catalog and selection standard
+
+**0.1.0-draft.1 · working draft.** This profile lets an independent client discover a venue, read its priced catalog and request a waiter copy. A venue may keep its existing register. A directory can implement discovery without handling money. The following requirements define interoperability for this revision.
+
+## Choose a role
+
+| Role | Required behavior |
+| --- | --- |
+| Venue publisher | Provide the place identity and a current catalog in the supported food or retail profile. Keep item IDs stable through renames and price changes. Withdraw a listing when publication ends. A Till publisher can use the native Atlas branch protocol. |
+| GraphQL service | Expose the release SDL and report its revision through `standardVersion`. Resolve public discovery, menu vocabulary, search and quote operations. Return the declared capability and reject attempts to use a disabled tender. Keep staff and guest operations credential-scoped. |
+| Discovery or guest client | Request the fields it needs. Treat a null storefront as a place without an orderable catalog. Preserve the selected venue, item IDs, table label and version through review. Refresh prices on a version conflict and get guest approval for the revised selection. |
+
+The [GraphQL SDL](/docs/reference/schema.graphql.txt) defines field names, arguments, enums and nullability. The [OpenAPI document](/docs/reference/openapi.yaml) defines the HTTP reference binding and its validation limits. The [shared menu JSON Schema](/docs/reference/venue-menu.schema.json) describes input to the native Till/Atlas publication path. The [vocabulary](/docs/reference/menu-vocabulary.json) supplies stable index keys. The [example GraphQL document](/docs/reference/venue-catalog.graphql.txt) selects the fields needed for an Atlas menu projection.
+
+## Publish a fixed-price catalog
+
+Publish one currency per catalog. Draft 1 supports USD, EUR, GBP, GEL and MXN. Each item must have one unconditional offer, a stable identifier and a price from 0 to 10,000,000 minor units. Publish unavailable items explicitly. Serve the original JSON-LD alongside the normalized storefront for consumers that need publisher-specific fields.
+
+A native input contains 1–30 sections and 1–100 items per section. Section IDs must be unique across sections and item IDs unique across the entire catalog. Validate both uniqueness rules after JSON Schema validation. Native inputs default omitted dietary and allergen lists to empty lists and omitted availability to true. Use explicit declarations when publishing allergen information. The food and retail linked-data layouts have separate examples. [Catalog examples and offer rules](/docs/catalogs)
+
+| Native publisher field | Linked data or place metadata | GraphQL consumer field |
+| --- | --- | --- |
+| Section ID and name | Section `identifier`, `@id` and `name` | `Section.sourceID` is local. `Section.id` is the linked-data identifier. Legacy catalogs can omit either. |
+| Item ID, name, description | `MenuItem` or `Product` fields | `Item.id`, `name`, nullable `description`. Retain section and item order. |
+| Currency, price and availability | `Offer.priceCurrency`, decimal `price`, explicit `InStock` | `Storefront.currency`, integer `Item.priceMinor`, `Item.available` |
+| Dietary tags | Food uses `suitableForDiet`. Retail can use the profile extension `urn:merchant-system:diet`. | Native vegan, vegetarian and gluten-free map to `VeganDiet`, `VegetarianDiet` and `GlutenFreeDiet`. Search IDs are distinct values. Unknown source values remain available in `unmappedDiets`. |
+| Allergen labels | `urn:merchant-system:allergens` on a menu item or product | `Item.allergens` preserves the publisher’s labels. Null means the feed omitted this field. An empty list supplies no allergen-free guarantee. |
+| Menu license | Atlas place’s menu license | `Place.license` carries the declared license when available. |
+| Branch location, hours and tenders | Published branch profile | `coordinates` is longitude then latitude. `country`, `region`, `serviceHours`, `operatingStatus` and `acceptedPayments` can be unknown. Published crypto rails describe the venue. Online acceptance requires `checkout` capability. |
+
+Map diet, service-period and weekday IDs independently of translated labels. Preserve language tags and unmapped values. Use structured windows and an explicit time zone for time filtering. Treat a venue’s free-text hours as display information. [Indexing, language fallback and time rules](/docs/menu-metadata)
+
+## Quote, retry and recover
+
+1. Send a JSON GraphQL request to `POST /graphql`. Read `standardVersion` and `place(id:)` with the example query. A valid venue may have a null `menuURL` and storefront.
+2. Take `Storefront.version` from this response. Treat the 64 lowercase hex characters as an opaque token. Send the token and 1–100 item/quantity entries to `reviewSelection`. Quantity must be 1–999 per item in aggregate. The optional table label accepts 1–32 ASCII letters, digits, spaces or hyphens. The client can add a nonnegative integer `tipMinor` in the same currency.
+3. Show the returned lines, currency and total. `MinorUnits` is a JSON integer and implementations must support totals through 9,999,999,999. A quote does not reserve stock, deliver a kitchen order or confirm payment.
+4. Inspect GraphQL `errors`, including on HTTP 200. A venue error carries `extensions.httpStatus`. A 404 can indicate withdrawal, 409 a stale version or conflicting retry, and 422 an unpriceable cart. Display the error for the affected operation. Preserve other successfully resolved fields.
+5. Offer a payment action only for supported modes. `checkout` is `disabled`, `preview` or `btcpay`. `registerMode` is `disabled`, `demo` or `staff`. Unknown modes should leave the payment action unavailable. For checkout, use a fresh private UUID v4 as `Idempotency-Key`. Reuse it for retries of the identical selection and retain it privately for recovery. A changed selection requires fresh approval and a fresh key. For cash and external card receipts, apply the counter rules. [Checkout and recovery](/docs/checkout) · [Quick Service](/docs/quick-service)
+
+## Test an implementation
+
+From a checkout with Node 22.13 or later, supply an endpoint and an available fixed-price test item’s **place ID**. The probe queries the venue, prices one unit, checks the currency and lines, and requires a conflict on a deliberately stale version. It creates no order. A passing result covers the tested core flow. Payment, publisher authorization, localization and jurisdictional compliance have separate acceptance exercises.
+
+```sh
+npm run conform -- http://127.0.0.1:4318/graphql sample-cafe
+```
+
+Maintainers can run `node experiments/shared-schema.mjs` with the sibling Atlas checkout to detect publication-schema drift. The cross-app test publishes and withdraws a branch using the Till wire format. Venue implementers can use the downloadable schema and query independently of that workspace.
+
+## Changes during the draft
+
+The [restaurant menu reference review](/docs/menu-reference-review) records concrete gaps in draft 1 and a proposed acceptance case for ordering the same dish with different extras.
+
+Pin clients and acceptance results to the literal draft revision. Publish a new revision for contract changes and record compatibility impact, with a migration example for breaking changes. Preserve existing identifiers when adding a label or translation. Review enum additions with generated-client users. Removing a field, changing money representation or reinterpreting a published ID requires a migration. A stable release still needs a named maintainer, a public review channel and an agreed support window. [Release audit](/docs/release-audit)
+

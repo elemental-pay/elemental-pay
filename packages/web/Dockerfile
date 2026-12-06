@@ -1,77 +1,24 @@
-FROM node:18-alpine AS base
-
-FROM base AS deps
-RUN apk add --no-cache g++ make py3-pip libc6-compat
+# syntax=docker/dockerfile:1
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=workspace /package.json /pnpm-lock.yaml /pnpm-workspace.yaml ./
+COPY package.json ./packages/web/package.json
+RUN npm install --global pnpm@11.25.0 && pnpm install --frozen-lockfile
+COPY . ./packages/web/
+RUN pnpm --filter @elemental-pay/web checkout:build && pnpm docs:build
 
-# Install dependencies based on the preferred package manager
-COPY package.json ./
-COPY package-lock.json ./
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then yarn global add pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
-# RUN npm install
-
-# START DEV
-FROM base AS dev
-
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-ENV PORT 3000
-# set hostname to localhost
-ENV HOSTNAME "0.0.0.0"
-# ENV DEV
-
-
-# Rebuild the source code only when needed
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Next.js collects completely anonymous telemetry data about general usage.
-# Learn more here: https://nextjs.org/telemetry
-# Uncomment the following line in case you want to disable telemetry during the build.
-ENV NEXT_TELEMETRY_DISABLED 1
-
-RUN npm run build
-
-# If using npm comment out above and use below instead
-# RUN npm run build
-
-# Production image, copy all the files and run next
-FROM base AS runner
-WORKDIR /app
-
-ENV NODE_ENV production
-# Uncomment the following line in case you want to disable telemetry during runtime.
-ENV NEXT_TELEMETRY_DISABLED 1
-
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
-COPY --from=builder /app/public ./public
-
-# Set the correct permission for prerender cache
-RUN mkdir .next
-RUN chown nextjs:nodejs .next
-
-# Automatically leverage output traces to reduce image size
-# https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
-
+FROM node:24-bookworm-slim
+WORKDIR /app/packages/web
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+COPY --from=build /app/packages/web/server ./server
+COPY --from=build /app/packages/web/till ./till
+COPY --from=build /app/packages/web/fixtures ./fixtures
+COPY --from=build /app/packages/web/spec ./spec
+COPY --from=build /app/packages/web/licenses ./licenses
+COPY --from=build /app/packages/web/public ./public
+COPY --from=build /app/packages/web/docs/out ./docs/out
+RUN mkdir .local && chown node:node .local
+USER node
 EXPOSE 3000
-
-ENV PORT 3000
-# set hostname to localhost
-ENV HOSTNAME "0.0.0.0"
-
-CMD ["node", "server.js"]
+CMD ["node", "server/server.mjs"]

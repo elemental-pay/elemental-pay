@@ -1,0 +1,68 @@
+# GraphQL operations
+
+Send a JSON body to `POST /graphql` with `Content-Type: application/json`. The schema supports named operations, variables, aliases, field selection and introspection. Retrieve the running service's SDL at [localhost:4318/schema.graphql](http://127.0.0.1:4318/schema.graphql) or download the [schema for this release](/docs/reference/schema.graphql.txt).
+
+| Operation | Purpose | Required credential |
+| --- | --- | --- |
+| `standardVersion` | Read the exact public draft revision | Public |
+| `menuVocabulary(locale:)` | Resolve stable IDs to localized labels | Public |
+| `menuItems(filter:)` | Filter menu items by diet, service period, language, time and availability | Public |
+| `places(q:, category:)` | Search public places by text or category | Public |
+| `place(id:)` | Read location, normalized menu and original linked data | Public |
+| `reviewSelection` | Price a waiter copy | Public |
+| `startCheckout` | Reserve or replay one payment attempt | Private UUID v4 in `Idempotency-Key` |
+| `checkout` | Recover the guest's checkout | Original key as a bearer token |
+| `merchantOrder(id:)` | Read frozen lines and provider-verified status | Merchant read token as a bearer token |
+| `completeCounterSale` | Complete a table-free cash sale or record an approved terminal payment | UUID v4 idempotency key; staff bearer token for live registers |
+| `counterReceipt` | Retrieve the counter receipt | Staff bearer token for live registers |
+
+See the [Quick Service register](/docs/quick-service) for a tender example.
+
+## Query by place
+
+```graphql
+query Menu($id: ID!) {
+  place(id: $id) {
+    name
+    coordinates
+    menuURL
+    serviceHours
+    storefront {
+      version
+      currency
+      sections { name items { id name priceMinor available } }
+    }
+  }
+}
+```
+
+Pass `{"id":"sample-cafe"}` as variables. Coordinates are longitude followed by latitude. A place without a menu has a null storefront. Select `catalog` as a scalar field to retrieve the original JSON-LD object.
+
+## Review a selection
+
+```graphql
+mutation Review($place: ID!, $selection: SelectionInput!) {
+  reviewSelection(placeID: $place, selection: $selection) {
+    placeName table amount currency totalMinor
+    lines { name quantity priceMinor }
+  }
+}
+```
+
+```json
+{
+  "place": "sample-cafe",
+  "selection": {
+    "version": "<current storefront version>",
+    "table": "4",
+    "items": [{"id": "espresso", "quantity": 1}, {"id": "flat-white", "quantity": 2}]
+  }
+}
+```
+
+A returned `errors` array can accompany HTTP 200. Upstream merchant errors include `extensions.httpStatus`. A 409 on a fresh selection means the guest should reload and review the prices. Check errors for each selected field. Monetary totals use the custom `MinorUnits` scalar, serialized as a JSON integer. This covers the merchant API's full range beyond GraphQL's standard Int.
+
+## Configure the service
+
+`MERCHANT_API_URL` selects the REST origin. Its default is loopback port 4317. `GRAPHQL_ADDR` selects the listener, defaulting to `127.0.0.1:4318`. Use HTTPS for a remote upstream and for guests behind a reverse proxy. The Go process forwards guest and merchant credentials only on the operations that need them.
+

@@ -1,0 +1,14 @@
+version: '3'
+services:
+  elemental_pay_web:
+    build: ./
+    environment:
+      - PORT=3010
+    networks:
+      - elemental_net
+      - elemental_pay_net
+networks:
+  elemental_pay_net:
+  elemental_net:
+    external: true
+    driver: bridge

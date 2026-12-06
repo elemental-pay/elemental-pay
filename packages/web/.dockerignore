@@ -1,7 +1,7 @@
-Dockerfile
-.dockerignore
-node_modules
-npm-debug.log
-README.md
-.next
-.git
+**/node_modules
+**/.local
+**/.env*
+**/.DS_Store
+docs/.next
+docs/out
+public/demo/till-payment.js
