@@ -8,7 +8,7 @@ services:
         workspace: ../..
     restart: unless-stopped
     environment:
-      VIRTUAL_HOST_NAME: zecpublish
+      VIRTUAL_HOST_NAME: elementalpay
       VIRTUAL_HOST: ${SITE_HOST:-elementalpay.com}
       VIRTUAL_PORT: "3000"
       LETSENCRYPT_HOST: ${SITE_HOST:-elementalpay.com}
