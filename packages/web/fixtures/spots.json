@@ -1,0 +1,62 @@
+[
+  {
+    "id": "sample-cafe",
+    "name": "Daybreak Café",
+    "category": "cafe",
+    "city": "Tbilisi",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        44.7993,
+        41.7005
+      ]
+    },
+    "source": "Merchant System fixtures",
+    "merchant": {
+      "demo": true,
+      "address": "Coffee counter · illustrative location",
+      "menu": {
+        "license": "CC0-1.0"
+      }
+    }
+  },
+  {
+    "id": "sample-shop",
+    "name": "Fieldwork Supply",
+    "category": "shop",
+    "city": "Tbilisi",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        44.8026,
+        41.6988
+      ]
+    },
+    "source": "Merchant System fixtures",
+    "merchant": {
+      "demo": true,
+      "address": "Stationery shop · illustrative location",
+      "menu": {
+        "license": "CC0-1.0"
+      }
+    }
+  },
+  {
+    "id": "sample-restaurant",
+    "name": "Garden kitchen",
+    "category": "restaurant",
+    "city": "Tbilisi",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        44.7965,
+        41.699
+      ]
+    },
+    "source": "Merchant System fixtures",
+    "merchant": {
+      "demo": true,
+      "address": "Courtyard · illustrative location"
+    }
+  }
+]

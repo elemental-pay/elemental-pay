@@ -1,0 +1,31 @@
+# Merchant design language
+
+The Loom catalog contains 19 merchant design boards and seven editable [Atlas screens](/docs/atlas-design). Start with the foundations and reusable controls, then follow the guest, cashier and print examples. [Open the Figma document](https://www.figma.com/design/HFYH1ViBFkNhwZiCD5SBER/Merchant-System)
+
+| Surface | Design rule |
+| --- | --- |
+| Typography | Georgia display titles identify the place or task. Inter labels and controls carry the operation. IBM Plex Mono aligns prices, quantities, table IDs and payment references. Paper uses compact print-safe equivalents. |
+| Color | Dark green actions and ink on warm paper anchor the screens. Mint marks a selection or completed state. Ochre marks waiting. Error red carries an explicit text label. |
+| Spacing | Start with the 4-point spacing scale. Guest sheets use a 24-point inset and desktop panels 28–32. Keep related line items closer than the gap between sections. Controls use 48-point targets. |
+| Amounts | Use the local currency format and integer minor units. Separate items, tax when available, voluntary tip, amount received and change. A waiter copy is visibly unpaid. |
+| Accessibility | Pair status color with words, show a check on selected presets, keep a visible no-tip choice and expose names for quantity and tender controls. Test long labels and mobile reflow in the client. |
+| Print | A small merchant monogram and table identifier sit above the sticker tile. The two caption brackets align with its outer edges. Paper menus give that space to item descriptions and prices. |
+
+## Screens and artifacts
+
+| Task | Boards |
+| --- | --- |
+| Discover and choose | Nearby places, dietary search, table QR menu, waiter handoff |
+| Review and pay | Quick Service, tip and example tax, external terminal approval, crypto invoice, cash receipt |
+| Configure and evaluate | Outlet policy proposal, replacement review, foundations and component gallery |
+| Print | Solid square table sticker, gradient counter sticker, tabletop photograph, A4 folio, A5 bistro and A6 counter card |
+
+The two New York boards demonstrate a proposed tax calculation. The register currently uses the published catalog prices. The outlet policy board is a proposed admin interface. Operators can configure the tip policy through the server today. [International coverage](/docs/international)
+
+## Live rendering
+
+From the merchant repository run `npm run figma`. It uses Till’s local Loom and React Strict DOM adapter, the registered react-designapp live plugin, and Figma Desktop’s loopback test connection. Install the working Till development dependencies and register its live plugin once on the workstation. The expected sibling checkouts are `code/zcash/zkool-till`, `code/design/loom` and `code/design/react-designapp`. The print package installs independently.
+
+The default destination is the dedicated Merchant System draft. Set `FIGMA_DRAFT_URL` to another design file for a separate copy. Save a TSX edit to update the running canvas. Use `npm run figma -- --once` to apply one revision and close the watcher. Native layer IDs, bounds and Figma diagnostics from startup are written to `.local/design/readback.json`.
+
+Screen tokens and components live in `design/theme.ts` and `design/components.tsx`. The physical dimensions and palette live in `design/print-system.json`. The React PDF renderer exports the resolved lines and coordinates used by the paper boards. Regenerate the PDFs and layout files together after a print edit with `npm run print:examples`. [Print templates and sticker samples](/docs/print)

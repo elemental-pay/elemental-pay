@@ -1,0 +1,44 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "@id": "/spots/sample-shop",
+  "name": "Fieldwork Supply",
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "@id": "/spots/sample-shop/menu",
+    "itemListElement": [
+      {
+        "@type": "OfferCatalog",
+        "@id": "/spots/sample-shop/menu#section-stationery",
+        "name": "Stationery",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "price": "6.25",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "itemOffered": {
+              "@type": "Product",
+              "@id": "/spots/sample-shop/menu#item-notebook",
+              "identifier": "notebook",
+              "name": "Pocket notebook",
+              "description": "Plain pages"
+            }
+          },
+          {
+            "@type": "Offer",
+            "price": "0.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/OutOfStock",
+            "itemOffered": {
+              "@type": "Product",
+              "@id": "/spots/sample-shop/menu#item-postcard",
+              "identifier": "postcard",
+              "name": "Postcard"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,14 +1,27 @@
-version: '3'
+name: elemental-pay
+
 services:
-  elemental_pay_web:
-    build: ./
+  nextapp:
+    build:
+      context: .
+      additional_contexts:
+        workspace: ../..
+    restart: unless-stopped
     environment:
-      - PORT=3010
-    networks:
-      - elemental_net
-      - elemental_pay_net
+      VIRTUAL_HOST_NAME: zecpublish
+      VIRTUAL_HOST: ${SITE_HOST:-zecpublish.com}
+      VIRTUAL_PORT: "3000"
+      LETSENCRYPT_HOST: ${SITE_HOST:-zecpublish.com}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+    expose:
+      - "3000"
+    networks: [generated_default]
+    volumes:
+      - orders:/app/packages/web/.local
+
 networks:
-  elemental_pay_net:
-  elemental_net:
+  generated_default:
     external: true
-    driver: bridge
+
+volumes:
+  orders:

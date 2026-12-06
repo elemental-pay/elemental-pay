@@ -1,0 +1,18 @@
+export default {
+  index: 'First request',
+  rest: 'REST reference',
+  graphql: 'GraphQL operations',
+  standard: 'Venue standard',
+  catalogs: 'Catalog compatibility',
+  'menu-metadata': 'Menu metadata and search',
+  openmenu: 'Import OpenMenu XML',
+  atlas: 'Publish from Till',
+  'quick-service': 'Counter register',
+  checkout: 'Checkout and recovery',
+  international: 'International coverage and tips',
+  print: 'Paper menus and stickers',
+  'design-system': 'Design language',
+  'atlas-design': 'Atlas screen gallery',
+  'menu-reference-review': 'Restaurant menu review',
+  'release-audit': 'Release audit',
+};

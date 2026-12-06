@@ -1,0 +1,214 @@
+{
+  "hash": "de4a4858df91",
+  "id": "cmp_atlas_menu_row",
+  "irVersion": 1,
+  "name": "MenuRow",
+  "params": [
+    {
+      "name": "name",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "detail",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "price",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "dietary",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "allergens",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "available",
+      "required": true,
+      "type": "boolean"
+    }
+  ],
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [],
+            "id": "n0.0.0",
+            "kind": "primitive",
+            "props": {
+              "content": {
+                "param": "name"
+              },
+              "typography": {
+                "lit": "title"
+              }
+            },
+            "type": "Text"
+          },
+          {
+            "children": [],
+            "id": "n0.0.1",
+            "kind": "primitive",
+            "props": {},
+            "type": "Spacer"
+          },
+          {
+            "children": [],
+            "id": "n0.0.2",
+            "kind": "primitive",
+            "props": {
+              "color": {
+                "lit": "accent"
+              },
+              "content": {
+                "param": "price"
+              },
+              "typography": {
+                "lit": "title"
+              }
+            },
+            "type": "Text"
+          }
+        ],
+        "id": "n0.0",
+        "kind": "primitive",
+        "props": {
+          "gap": {
+            "lit": 3
+          },
+          "width": {
+            "lit": "fill"
+          }
+        },
+        "type": "HStack"
+      },
+      {
+        "children": [],
+        "id": "n0.1",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "textSecondary"
+          },
+          "content": {
+            "param": "detail"
+          }
+        },
+        "type": "Text",
+        "when": {
+          "l": {
+            "param": "detail"
+          },
+          "op": "!==",
+          "r": {
+            "lit": ""
+          }
+        }
+      },
+      {
+        "children": [],
+        "id": "n0.2",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "accent"
+          },
+          "content": {
+            "param": "dietary"
+          },
+          "typography": {
+            "lit": "caption"
+          }
+        },
+        "type": "Text",
+        "when": {
+          "l": {
+            "param": "dietary"
+          },
+          "op": "!==",
+          "r": {
+            "lit": ""
+          }
+        }
+      },
+      {
+        "children": [],
+        "id": "n0.3",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "textSecondary"
+          },
+          "content": {
+            "param": "allergens"
+          },
+          "typography": {
+            "lit": "caption"
+          }
+        },
+        "type": "Text",
+        "when": {
+          "l": {
+            "param": "allergens"
+          },
+          "op": "!==",
+          "r": {
+            "lit": ""
+          }
+        }
+      },
+      {
+        "children": [],
+        "id": "n0.4",
+        "kind": "primitive",
+        "props": {
+          "color": {
+            "lit": "textSecondary"
+          },
+          "content": {
+            "lit": "Currently unavailable"
+          },
+          "typography": {
+            "lit": "caption"
+          }
+        },
+        "type": "Text",
+        "when": {
+          "not": {
+            "param": "available"
+          }
+        }
+      }
+    ],
+    "id": "n0",
+    "kind": "primitive",
+    "props": {
+      "background": {
+        "lit": "raised"
+      },
+      "cornerRadius": {
+        "lit": "card"
+      },
+      "gap": {
+        "lit": 2
+      },
+      "padding": {
+        "lit": 4
+      },
+      "width": {
+        "lit": "fill"
+      }
+    },
+    "type": "VStack"
+  },
+  "source": "packages/merchants/src/shared/MenuRow.loom.tsx",
+  "version": "1.0.0"
+}

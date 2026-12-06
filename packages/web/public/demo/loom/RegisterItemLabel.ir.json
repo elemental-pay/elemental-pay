@@ -1,0 +1,153 @@
+{
+  "hash": "7b179688c90e",
+  "id": "cmp_register_item_label",
+  "irVersion": 1,
+  "name": "RegisterItemLabel",
+  "params": [
+    {
+      "name": "name",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "detail",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "available",
+      "required": true,
+      "type": "boolean"
+    }
+  ],
+  "root": {
+    "children": [
+      {
+        "children": [],
+        "id": "n0.0",
+        "kind": "primitive",
+        "props": {
+          "align": {
+            "lit": "start"
+          },
+          "color": {
+            "cond": {
+              "param": "available"
+            },
+            "else": {
+              "lit": "textMuted"
+            },
+            "then": {
+              "lit": "textPrimary"
+            }
+          },
+          "content": {
+            "param": "name"
+          },
+          "typography": {
+            "lit": "headline"
+          }
+        },
+        "type": "Text"
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "id": "n0.1.0",
+            "kind": "primitive",
+            "props": {
+              "color": {
+                "cond": {
+                  "param": "available"
+                },
+                "else": {
+                  "lit": "textMuted"
+                },
+                "then": {
+                  "lit": "textPrimary"
+                }
+              },
+              "content": {
+                "param": "detail"
+              },
+              "typography": {
+                "lit": "address"
+              }
+            },
+            "type": "Text"
+          },
+          {
+            "children": [],
+            "id": "n0.1.1",
+            "kind": "primitive",
+            "props": {
+              "min": {
+                "lit": 1
+              }
+            },
+            "type": "Spacer",
+            "when": {
+              "param": "quantity"
+            }
+          },
+          {
+            "children": [],
+            "id": "n0.1.2",
+            "kind": "primitive",
+            "props": {
+              "color": {
+                "lit": "accent"
+              },
+              "content": {
+                "param": "quantity"
+              },
+              "typography": {
+                "lit": "address"
+              }
+            },
+            "type": "Text",
+            "when": {
+              "param": "quantity"
+            }
+          }
+        ],
+        "id": "n0.1",
+        "kind": "primitive",
+        "props": {
+          "align": {
+            "lit": "center"
+          },
+          "gap": {
+            "lit": 0
+          },
+          "width": {
+            "lit": "fill"
+          }
+        },
+        "type": "HStack"
+      }
+    ],
+    "id": "n0",
+    "kind": "primitive",
+    "props": {
+      "align": {
+        "lit": "start"
+      },
+      "gap": {
+        "lit": 2
+      },
+      "width": {
+        "lit": "fill"
+      }
+    },
+    "type": "VStack"
+  },
+  "source": "components/RegisterItemLabel.loom.tsx",
+  "version": "1.0.0"
+}

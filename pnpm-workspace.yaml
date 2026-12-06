@@ -1,0 +1,8 @@
+packages:
+  - 'packages/*'
+allowBuilds:
+  esbuild: false
+# The Nextra 4 layout validates options after extracting its React children.
+overrides:
+  'nextra>zod': 4.1.12
+  'nextra-theme-docs>zod': 4.1.12

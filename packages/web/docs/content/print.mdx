@@ -1,0 +1,35 @@
+# Printed menus and QR stickers
+
+The same catalog can produce a full-size menu, a half-sheet bistro menu or a compact counter card. The square sticker carries the QR code. Its table number or counter label can change independently of the paper menu.
+
+![Square dark-green table sticker with a small café monogram on an oak table](/docs/print/square-table.png)
+
+| Artwork | Format | Download |
+| --- | --- | --- |
+| Folio | A4, serif masthead, spacious sections | [Folio menu PDF](/docs/print/folio.pdf) |
+| Bistro | A5, dark green header, medium density | [Bistro menu PDF](/docs/print/bistro.pdf) |
+| Counter | A6, white stock, compact type | [Counter card PDF](/docs/print/counter.pdf) |
+| Table sticker | 55 × 55 mm trim, solid forest finish, table 04 | [Table sticker PDF](/docs/print/sticker.pdf) |
+| Counter sticker | 55 × 55 mm trim, subtle forest gradient | [Counter sticker PDF](/docs/print/counter-sticker.pdf) |
+
+## Generate from a catalog
+
+Use a local Schema.org JSON-LD catalog in the Till/Atlas profile. Export a place’s public catalog, use the existing OpenMenu importer first, or use the Fieldwork example. Catalog prices and item order are preserved. Unavailable items carry a sold-out label. `--locale` sets currency formatting. Supply a TTF with coverage for the menu’s script through `--font` when needed and proof its shaping on paper.
+
+```sh
+npm ci --prefix packages/print
+npm run print -- --catalog experiments/fixtures/fieldwork.jsonld --template bistro --out .local/menus/bistro.pdf
+npm run print -- --catalog experiments/fixtures/fieldwork.jsonld --template folio --size Letter --out .local/menus/letter.pdf
+npm run print -- --catalog experiments/fixtures/fieldwork.jsonld --template sticker --url https://menu.example/spots/fieldwork/menu --table 04 --out .local/menus/table-04.pdf
+npm run print:examples
+```
+
+Use the merchant’s permanent HTTPS menu URL before a production run. The supplied proofs encode the reserved example host `menu.example`. The generator URL-encodes table labels. Omit `--table` for a general counter sign. Add `--finish gradient` for the counter finish. The photo illustrates placement. Use the PDF for the press file.
+
+The sticker has 3 mm bleed on each side and a 55 mm PDF trim box. The QR tile measures 38 mm. It has at least four clear modules between the symbol and the corner detail. Print at actual size and trim to the PDF trim box. The code and the corner marks are vectors. Scan a production-stock proof with the final URL before ordering the run.
+
+## Source and proofing
+
+`packages/print/document.mjs` contains the React PDF components. `packages/print/geometry.mjs` builds the symbol and aligned corners. `design/Stickers.tsx` renders the sticker artwork in Loom. The three native paper boards use the resolved React PDF layout. Long menus paginate with repeated headers, currency marker and page numbers.
+
+For a digital sticker proof, render the PDF to a PNG at print resolution and run `node packages/print/check-qr.mjs proof.png 'https://your-host/your-menu?table=04'`. Compare the decoded content with the exact merchant URL. The two sticker samples passed an independent decode, and all three sample menus were rendered and reviewed at their declared paper sizes. [Design system](/docs/design-system)

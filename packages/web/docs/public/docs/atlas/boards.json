@@ -1,0 +1,44 @@
+[
+  {
+    "id": "explore",
+    "title": "Atlas · Map and nearby places",
+    "width": 1180,
+    "height": 800
+  },
+  {
+    "id": "geography",
+    "title": "Atlas · Geographic scope",
+    "width": 1180,
+    "height": 800
+  },
+  {
+    "id": "editor",
+    "title": "Atlas · Field note editor",
+    "width": 1180,
+    "height": 800
+  },
+  {
+    "id": "drawer",
+    "title": "Atlas · Place details",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "menu-drawer",
+    "title": "Atlas · Menu drawer",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "guest-link",
+    "title": "Atlas · Table menu handoff",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "field-note",
+    "title": "Atlas · Trail field note",
+    "width": 390,
+    "height": 844
+  }
+]

@@ -1,0 +1,144 @@
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "@id": "/spots/sample-cafe",
+  "name": "Daybreak Café",
+  "hasMenu": {
+    "@type": "Menu",
+    "@id": "/spots/sample-cafe/menu",
+    "hasMenuSection": [
+      {
+        "@type": "MenuSection",
+        "@id": "/spots/sample-cafe/menu#section-coffee",
+        "name": "Coffee",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-espresso",
+            "identifier": "espresso",
+            "name": "Espresso",
+            "offers": {
+              "@type": "Offer",
+              "price": "2.75",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            },
+            "suitableForDiet": "https://schema.org/VeganDiet"
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-flat-white",
+            "identifier": "flat-white",
+            "name": "Flat white",
+            "offers": {
+              "@type": "Offer",
+              "price": "4.25",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-iced-latte",
+            "identifier": "iced-latte",
+            "name": "Iced latte",
+            "offers": {
+              "@type": "Offer",
+              "price": "4.75",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "@id": "/spots/sample-cafe/menu#section-bakery",
+        "name": "Bakery",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-croissant",
+            "identifier": "croissant",
+            "name": "Butter croissant",
+            "offers": {
+              "@type": "Offer",
+              "price": "3.50",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-cinnamon-bun",
+            "identifier": "cinnamon-bun",
+            "name": "Cinnamon bun",
+            "offers": {
+              "@type": "Offer",
+              "price": "3.75",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-pain-au-chocolat",
+            "identifier": "pain-au-chocolat",
+            "name": "Pain au chocolat",
+            "offers": {
+              "@type": "Offer",
+              "price": "4.00",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "MenuSection",
+        "@id": "/spots/sample-cafe/menu#section-cold-drinks",
+        "name": "Cold drinks",
+        "hasMenuItem": [
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-iced-tea",
+            "identifier": "iced-tea",
+            "name": "Iced tea",
+            "offers": {
+              "@type": "Offer",
+              "price": "3.25",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/OutOfStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-matcha",
+            "identifier": "matcha",
+            "name": "Iced matcha",
+            "offers": {
+              "@type": "Offer",
+              "price": "5.25",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "MenuItem",
+            "@id": "/spots/sample-cafe/menu#item-orange-juice",
+            "identifier": "orange-juice",
+            "name": "Orange juice",
+            "offers": {
+              "@type": "Offer",
+              "price": "4.50",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          }
+        ]
+      }
+    ],
+    "inLanguage": "en",
+    "additionalType": "urn:merchant-system:service-period:all_day"
+  }
+}

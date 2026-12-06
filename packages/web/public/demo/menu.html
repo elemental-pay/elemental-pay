@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><link rel="icon" href="/layers.svg"><link rel="stylesheet" href="/theme.css">
+<title>Guest menu · Elemental Pay</title><link rel="stylesheet" href="/demo/app.css"></head>
+<body><header class="topbar"><a class="brand" href="/"><span class="mark" aria-hidden="true"></span><b>elemental</b><span>pay</span></a>
+<nav aria-label="Workspace"><a href="/demo">Register</a><a href="/demo/places">Branch map</a><a href="/demo/menus">Menu search</a></nav></header>
+<main class="guest"><section><p id="location"></p><h1 id="name">Guest menu</h1><p id="address"></p>
+<div id="menu-tools" hidden>
+  <div class="menu-filters" role="search" aria-label="This menu">
+    <div><label for="menu-query">Search this menu</label><input id="menu-query" type="search" aria-controls="sections"></div>
+    <div id="section-filter" hidden><label for="menu-section">Section</label><select id="menu-section" aria-controls="sections"><option value="">All sections</option></select></div>
+  </div>
+  <p id="match-count" role="status"></p>
+  <button id="clear-filters" type="button" hidden>Clear filters</button>
+</div>
+<div id="sections"></div><p id="credit"></p><p id="load-status" role="status"></p>
+<a id="selection-link" class="action" href="#selection" hidden>Your selection</a></section>
+<aside><div class="sheet"><h2 id="selection" tabindex="-1">Your selection</h2><div id="cart"></div>
+<div id="tips"></div><button class="primary" id="review" disabled>Review selection</button><p role="status" id="message"></p>
+<section id="ticket" hidden><h3>Waiter copy</h3><p>Show these items to your waiter to enter by hand.</p><div id="lines"></div><button id="print">Print selection</button><button class="primary" id="pay" hidden></button></section>
+<section id="payment" hidden><h3>Checkout</h3><p id="payment-state" role="status"></p><a class="action" id="wallet" hidden>Open BTCPay checkout ↗</a>
+<button id="refresh">Check status</button><button id="again" hidden>Start another selection</button></section></div>
+<details id="sign" hidden><summary>Menu QR sign</summary><label for="table">Table label (optional)</label><input id="table" maxlength="32" placeholder="e.g. Terrace 4"><h3 id="sign-label"></h3><div id="qr"></div><a id="target"></a><button id="print-qr">Print QR sign</button></details>
+</aside></main><script src="/demo/vendor/qrcode.js"></script><script type="module" src="/demo/menu.js"></script><dialog class="checkout-modal" aria-label="Payment request"><div id="guest-request" tabindex="-1"></div></dialog>
+</body></html>

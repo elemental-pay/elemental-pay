@@ -1,0 +1,214 @@
+{
+  "version": "1.0.0",
+  "defaultLocale": "en",
+  "labelLocales": [
+    "en",
+    "es"
+  ],
+  "diets": [
+    {
+      "id": "DiabeticDiet",
+      "uri": "https://schema.org/DiabeticDiet",
+      "labels": {
+        "en": "Diabetic diet",
+        "es": "Dieta para personas con diabetes"
+      }
+    },
+    {
+      "id": "GlutenFreeDiet",
+      "uri": "https://schema.org/GlutenFreeDiet",
+      "labels": {
+        "en": "Gluten-free",
+        "es": "Sin gluten"
+      }
+    },
+    {
+      "id": "HalalDiet",
+      "uri": "https://schema.org/HalalDiet",
+      "labels": {
+        "en": "Halal",
+        "es": "Halal"
+      }
+    },
+    {
+      "id": "HinduDiet",
+      "uri": "https://schema.org/HinduDiet",
+      "labels": {
+        "en": "Hindu diet",
+        "es": "Dieta hindú"
+      }
+    },
+    {
+      "id": "KosherDiet",
+      "uri": "https://schema.org/KosherDiet",
+      "labels": {
+        "en": "Kosher",
+        "es": "Kosher"
+      }
+    },
+    {
+      "id": "LowCalorieDiet",
+      "uri": "https://schema.org/LowCalorieDiet",
+      "labels": {
+        "en": "Low calorie",
+        "es": "Bajo en calorías"
+      }
+    },
+    {
+      "id": "LowFatDiet",
+      "uri": "https://schema.org/LowFatDiet",
+      "labels": {
+        "en": "Low fat",
+        "es": "Bajo en grasa"
+      }
+    },
+    {
+      "id": "LowLactoseDiet",
+      "uri": "https://schema.org/LowLactoseDiet",
+      "labels": {
+        "en": "Low lactose",
+        "es": "Bajo en lactosa"
+      }
+    },
+    {
+      "id": "LowSaltDiet",
+      "uri": "https://schema.org/LowSaltDiet",
+      "labels": {
+        "en": "Low salt",
+        "es": "Bajo en sal"
+      }
+    },
+    {
+      "id": "VeganDiet",
+      "uri": "https://schema.org/VeganDiet",
+      "labels": {
+        "en": "Vegan",
+        "es": "Vegano"
+      }
+    },
+    {
+      "id": "VegetarianDiet",
+      "uri": "https://schema.org/VegetarianDiet",
+      "labels": {
+        "en": "Vegetarian",
+        "es": "Vegetariano"
+      }
+    }
+  ],
+  "periods": [
+    {
+      "id": "breakfast",
+      "uri": "urn:merchant-system:service-period:breakfast",
+      "labels": {
+        "en": "Breakfast",
+        "es": "Desayuno"
+      }
+    },
+    {
+      "id": "brunch",
+      "uri": "urn:merchant-system:service-period:brunch",
+      "labels": {
+        "en": "Brunch",
+        "es": "Brunch"
+      }
+    },
+    {
+      "id": "lunch",
+      "uri": "urn:merchant-system:service-period:lunch",
+      "labels": {
+        "en": "Lunch",
+        "es": "Almuerzo"
+      }
+    },
+    {
+      "id": "afternoon_tea",
+      "uri": "urn:merchant-system:service-period:afternoon_tea",
+      "labels": {
+        "en": "Afternoon tea",
+        "es": "Té de la tarde"
+      }
+    },
+    {
+      "id": "dinner",
+      "uri": "urn:merchant-system:service-period:dinner",
+      "labels": {
+        "en": "Dinner",
+        "es": "Cena"
+      }
+    },
+    {
+      "id": "late_night",
+      "uri": "urn:merchant-system:service-period:late_night",
+      "labels": {
+        "en": "Late night",
+        "es": "Noche"
+      }
+    },
+    {
+      "id": "all_day",
+      "uri": "urn:merchant-system:service-period:all_day",
+      "labels": {
+        "en": "All day",
+        "es": "Todo el día"
+      }
+    }
+  ],
+  "weekdays": [
+    {
+      "id": "Monday",
+      "uri": "https://schema.org/Monday",
+      "labels": {
+        "en": "Monday",
+        "es": "Lunes"
+      }
+    },
+    {
+      "id": "Tuesday",
+      "uri": "https://schema.org/Tuesday",
+      "labels": {
+        "en": "Tuesday",
+        "es": "Martes"
+      }
+    },
+    {
+      "id": "Wednesday",
+      "uri": "https://schema.org/Wednesday",
+      "labels": {
+        "en": "Wednesday",
+        "es": "Miércoles"
+      }
+    },
+    {
+      "id": "Thursday",
+      "uri": "https://schema.org/Thursday",
+      "labels": {
+        "en": "Thursday",
+        "es": "Jueves"
+      }
+    },
+    {
+      "id": "Friday",
+      "uri": "https://schema.org/Friday",
+      "labels": {
+        "en": "Friday",
+        "es": "Viernes"
+      }
+    },
+    {
+      "id": "Saturday",
+      "uri": "https://schema.org/Saturday",
+      "labels": {
+        "en": "Saturday",
+        "es": "Sábado"
+      }
+    },
+    {
+      "id": "Sunday",
+      "uri": "https://schema.org/Sunday",
+      "labels": {
+        "en": "Sunday",
+        "es": "Domingo"
+      }
+    }
+  ]
+}

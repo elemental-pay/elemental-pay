@@ -108,3 +108,12 @@ lib/
 
 ###
 storybook-static/
+
+# Local tills and pnpm caches
+.local/
+.pnpm-store/
+
+# Nextra static export
+packages/web/docs/out/
+
+packages/web/public/demo/till-payment.js

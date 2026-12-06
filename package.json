@@ -1,25 +1,15 @@
 {
   "name": "elemental-pay",
-  "version": "1.0.0",
-  "description": "## Payment Gateway Adapter",
-  "main": "index.js",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "docker compose -f docker-compose.yml up --build",
-    "start:local": "docker compose -f docker-compose.yml -f docker-compose.local.yml up --build",
-    "start:staging": "docker compose -f docker-compose.yml -f docker-compose.staging.yml up",
-    "start:prod": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up"
-
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/elemental-pay/elemental-pay.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/elemental-pay/elemental-pay/issues"
-  },
-  "homepage": "https://github.com/elemental-pay/elemental-pay#readme"
+    "dev": "pnpm --filter @elemental-pay/web dev",
+    "start": "pnpm --filter @elemental-pay/web start",
+    "test": "pnpm --filter @elemental-pay/web test",
+    "docs:build": "pnpm --filter @elemental-pay/web docs:build"
+  }
 }

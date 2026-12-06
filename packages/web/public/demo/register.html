@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><link rel="icon" href="/layers.svg"><link rel="stylesheet" href="/theme.css">
+<title>Point of sale · Elemental Pay</title>
+  <link rel="stylesheet" href="/demo/app.css">
+  <link rel="stylesheet" href="/demo/loom/components.css">
+  <link rel="stylesheet" href="/demo/register.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><b>elemental</b><span>pay</span></a>
+    <nav aria-label="Workspace"><a href="/demo" aria-current="page">Register</a><a href="/demo/places">Branch map</a><a href="/demo/menus">Menu search</a></nav>
+  </header>
+  <main id="counter">
+    <div class="page-heading">
+      <div><p class="eyebrow" id="branch">Merchant workspace</p><h1>Register</h1></div>
+      <div class="heading-actions"><span class="mode" id="mode" hidden></span><a class="outline" href="/demo/register">Switch branch</a></div>
+    </div>
+    <nav id="outlets" aria-label="Available registers"></nav>
+    <p id="message" role="status"></p>
+    <div class="register-layout" id="workspace" hidden>
+      <section class="catalog" aria-label="Product catalog">
+        <div class="catalog-top"><h2>Catalog</h2><a id="guest-link" href="/demo/places">Guest menu ↗</a></div>
+        <div class="tools">
+          <label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products…" aria-label="Search products"></label>
+          <label class="multiplier">Qty <input id="multiple" type="number" min="1" max="999" value="1" aria-label="Quantity per tap"></label>
+        </div>
+        <nav id="sections" aria-label="Catalog sections"></nav>
+        <div id="keys"></div>
+      </section>
+      <aside class="ticket-sheet" id="current-ticket" tabindex="-1" aria-labelledby="ticket-heading">
+        <div class="ticket-top"><h2 id="ticket-heading">Current ticket</h2><span id="item-count"></span></div>
+        <div id="ticket"></div>
+        <div class="ticket-footer"><details class="ticket-tip"><summary>Add a tip</summary><div id="tips"></div></details><div class="total-row"><span>Total</span><strong id="total"></strong></div>
+        <button id="request-sale" class="primary" disabled>Request payment <span aria-hidden="true">→</span></button>
+        <button id="other-tenders" hidden>Cash or card</button></div>
+      </aside>
+    </div>
+    <a class="action" id="jump-ticket" href="#current-ticket" hidden>View ticket</a>
+    <a class="action" id="back-items" href="#workspace">← Back to items</a>
+    <dialog id="payment-dialog" aria-labelledby="payment-title">
+      <div class="ticket-top"><h2 id="payment-title">Payment</h2><button class="dismiss" id="dismiss" aria-label="Close payment">×</button></div>
+      <div class="total-row"><span>Total due</span><strong id="due"></strong></div>
+      <label id="staff-label" hidden>Cashier credential<input id="staff" type="password" autocomplete="off"></label>
+      <label for="cash">Cash received</label><input id="cash" inputmode="decimal" placeholder="Exact amount">
+      <button id="pay-cash" class="primary">Take cash</button>
+      <details><summary>External card terminal</summary><label for="reference">Approved transaction reference</label><input id="reference" maxlength="80" autocomplete="off"><button id="pay-card">Record approved payment</button></details>
+      <button id="pay-crypto" hidden>Crypto checkout</button><p id="payment-message" role="status"></p>
+    </dialog>
+    <section class="sheet receipt" id="result" hidden><h2 id="result-title" tabindex="-1">Receipt</h2><div id="receipt-lines"></div>
+      <a id="wallet" class="action" hidden>Open payment page</a><div class="buttons"><button id="retry" hidden>Check sale</button><button id="print" hidden>Print receipt</button><button id="next" class="primary" hidden>Next sale</button></div>
+    </section>
+  </main>
+  <script type="module" src="/demo/register.js"></script>
+<dialog class="checkout-modal" aria-label="Payment request"><div id="request-qr" tabindex="-1"></div></dialog>
+</body></html>

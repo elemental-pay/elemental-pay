@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<omf uuid="orchard-counter">
+  <openmenu><version>1.5</version></openmenu>
+  <restaurant_info>
+    <restaurant_name>Orchard Counter</restaurant_name>
+    <address_1>12 Market Lane</address_1><city_town>Tbilisi</city_town>
+    <latitude>41.70</latitude><longitude>44.80</longitude>
+  </restaurant_info>
+  <menus>
+    <menu uid="day" name="Counter menu" currency_symbol="GEL" language="en">
+      <menu_groups><menu_group uid="coffee" name="Coffee"><menu_items>
+        <menu_item uid="filter"><menu_item_name>Filter coffee</menu_item_name><menu_item_price>5.50</menu_item_price></menu_item>
+        <menu_item uid="latte" vegetarian="vegetarian">
+          <menu_item_name>Latte</menu_item_name>
+          <menu_item_allergy_information allergens="milk">Ask about milk alternatives.</menu_item_allergy_information>
+          <menu_item_sizes>
+            <menu_item_size><menu_item_size_name>Small</menu_item_size_name><menu_item_size_price>6.00</menu_item_size_price></menu_item_size>
+            <menu_item_size><menu_item_size_name>Large</menu_item_size_name><menu_item_size_price>7.50</menu_item_size_price></menu_item_size>
+          </menu_item_sizes>
+          <menu_item_options><menu_item_option name="Flavour" min_selected="0" max_selected="1">
+            <menu_item_option_item><menu_item_option_name>Vanilla</menu_item_option_name><menu_item_option_additional_cost>0.75</menu_item_option_additional_cost></menu_item_option_item>
+          </menu_item_option></menu_item_options>
+        </menu_item>
+        <menu_item uid="cold" disabled="disabled"><menu_item_name>Cold brew</menu_item_name><menu_item_price>6.25</menu_item_price></menu_item>
+      </menu_items></menu_group></menu_groups>
+    </menu>
+    <menu uid="late" name="Late counter" currency_symbol="GEL" language="en">
+      <menu_duration><menu_duration_name>late-night</menu_duration_name><menu_duration_time_start>22:00</menu_duration_time_start><menu_duration_time_end>02:00</menu_duration_time_end></menu_duration>
+      <menu_groups><menu_group name="Bakery"><menu_items><menu_item uid="roll"><menu_item_name>Sesame roll</menu_item_name><menu_item_price>4.25</menu_item_price></menu_item></menu_items></menu_group></menu_groups>
+    </menu>
+  </menus>
+</omf>
+
